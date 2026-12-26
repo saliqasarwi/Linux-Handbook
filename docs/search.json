@@ -1,0 +1,612 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "The Linux Handbook",
+    "section": "",
+    "text": "Learning path",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>The Linux Handbook</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#learn-linux.",
+    "href": "index.html#learn-linux.",
+    "title": "The Linux Handbook",
+    "section": "0.1 Learn Linux.\n",
+    "text": "0.1 Learn Linux.\n\nOne command at a time. {.unnumbered .unlisted}\nAn interactive learning companion for computer systems engineering students, from shell fundamentals to system administration.\nWritten by Sali Qasarwi\nStart learning →",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>The Linux Handbook</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#learning-path",
+    "href": "index.html#learning-path",
+    "title": "The Linux Handbook",
+    "section": "",
+    "text": "01\n\nDRAFT AVAILABLE\n\nUnderstanding Linux\nArchitecture, virtualization and the filesystem.\n\n\n\n\n02\n\nDRAFT AVAILABLE\n\nWorking with the Terminal\nSessions, help, navigation and shell history.\n\n\n\n\n03\n\nDRAFT AVAILABLE\n\nManaging Files\nFile operations, metadata, inodes and links.\n\n\n\n\n04\n\nDRAFT AVAILABLE\n\nProcessing Text\nViewing, searching, sorting and finding files.\n\n\n\n\n05\n\nDRAFT AVAILABLE\n\nConnecting Commands\nStandard streams, redirection and pipelines.\n\n\n\n\n06\n\nPLANNED\n\nManaging Identities\nUsers, groups and account management.\n\n\n\n\n07\n\nPLANNED\n\nSecuring the System\nOwnership, permissions and special bits.\n\n\n\n\n08\n\nPLANNED\n\nManaging Storage\nDisks, filesystems, mounting and LVM.\n\n\n\n\n09\n\nPLANNED\n\nBackup and Recovery\nArchiving and compression.\n\n\n\n\n10\n\nDRAFT AVAILABLE\n\nProcess Management and Task Scheduling\nProcess creation, memory, monitoring, job control, signals, priority, systemd, Cron and Anacron. Includes interactive simulations and laboratory exercises.\n\n\n\n\n11\n\nPLANNED\n\nEditing Files\nThe vi editor.\n\n\n\n\n12\n\nDRAFT AVAILABLE\n\nBash Scripting\nShell programming and automation.\n\n\n\n\n13\n\nPLANNED\n\nPractical Exam Preparation\nIntegrated laboratory scenarios.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>The Linux Handbook</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#how-to-learn",
+    "href": "index.html#how-to-learn",
+    "title": "The Linux Handbook",
+    "section": "How to learn",
+    "text": "How to learn\n\n01 / Understand — Learn the concept and why it matters.\n02 / Explore — Run examples and predict their output.\n03 / Common mistakes — Identify errors and learn how to avoid them.\n04 / Think — Test your understanding with review questions.\n05 / Practice — Solve the tasks before revealing the answers.\n\nUse a disposable virtual machine for administrative exercises. Official references.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>The Linux Handbook</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html",
+    "href": "chapters/understanding-linux.html",
+    "title": "2  Understanding Linux",
+    "section": "",
+    "text": "2.1 Understand\nUNDERSTAND · EXPLORE · THINK · PRACTICE\nLinux is a kernel: it manages CPU scheduling, memory, devices and access to resources. A distribution such as Fedora combines the kernel with system utilities, libraries, package management and applications. Bash is a user-space command interpreter, not the kernel. A terminal emulator provides the interface through which you interact with a shell.\nflowchart TD\n A[User] --&gt; B[Terminal emulator]\n B --&gt; C[Bash shell]\n C --&gt; D[Programs and libraries]\n D --&gt; E[Kernel]\n E --&gt; F[Hardware or virtual hardware]",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html#the-laboratory-environment",
+    "href": "chapters/understanding-linux.html#the-laboratory-environment",
+    "title": "2  Understanding Linux",
+    "section": "2.2 The laboratory environment",
+    "text": "2.2 The laboratory environment\nOur exercises target Fedora in VirtualBox. The host operating system runs VirtualBox; the guest operating system runs inside a virtual machine. NAT usually provides outbound connectivity through the host, while bridged networking connects the guest to the physical network more directly. Actual connectivity depends on the network configuration. Take a snapshot before administrative experiments.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html#explore-identify-your-system",
+    "href": "chapters/understanding-linux.html#explore-identify-your-system",
+    "title": "2  Understanding Linux",
+    "section": "2.3 Explore: identify your system",
+    "text": "2.3 Explore: identify your system\nuname -r\ncat /etc/os-release\nhostnamectl\nwhoami\nid\n tty\nuname -r identifies the running kernel release; /etc/os-release describes the distribution. id reports identity and group membership. A graphical terminal typically uses a pseudo-terminal such as /dev/pts/0; a virtual console may use /dev/tty3. Exact console assignments vary.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html#the-filesystem-namespace",
+    "href": "chapters/understanding-linux.html#the-filesystem-namespace",
+    "title": "2  Understanding Linux",
+    "section": "2.4 The filesystem namespace",
+    "text": "2.4 The filesystem namespace\n\n\n\nPath\nPurpose\n\n\n\n\n/\nRoot of the filesystem hierarchy\n\n\n/home\nTypical regular-user home directories\n\n\n/root\nRoot account’s home directory\n\n\n/etc\nSystem configuration\n\n\n/usr\nInstalled programs, libraries and shared data\n\n\n/var\nVariable data, including many logs\n\n\n/dev\nDevice nodes\n\n\n/proc\nVirtual interface to kernel and process information\n\n\n/boot\nBoot-related files\n\n\n/tmp\nTemporary data\n\n\n/mnt\nTemporary mount location\n\n\n\nOn modern Fedora, paths such as /bin may be symbolic links into /usr. Swap is a memory-management resource, not a required directory in this hierarchy.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html#common-mistakes",
+    "href": "chapters/understanding-linux.html#common-mistakes",
+    "title": "2  Understanding Linux",
+    "section": "2.5 Common mistakes",
+    "text": "2.5 Common mistakes\n\nThe root directory / and the root account’s home /root are different.\nLinux filenames can have extensions; extensions do not universally determine file type.\nA prompt ending in $ or # is a convention, not reliable proof of privileges. Check id.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html#think",
+    "href": "chapters/understanding-linux.html#think",
+    "title": "2  Understanding Linux",
+    "section": "2.6 Think",
+    "text": "2.6 Think\nWhy can two Fedora installations have different kernel versions? What is the difference between a shell and a terminal?",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html#practice-system-inventory",
+    "href": "chapters/understanding-linux.html#practice-system-inventory",
+    "title": "2  Understanding Linux",
+    "section": "2.7 Practice: system inventory",
+    "text": "2.7 Practice: system inventory\nIdentify the distribution, kernel release, hostname, current account and terminal device. Save your findings in a short report.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\n{ cat /etc/os-release; uname -r; hostname; id; tty; } &gt; ~/system-inventory.txt",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/understanding-linux.html#references",
+    "href": "chapters/understanding-linux.html#references",
+    "title": "2  Understanding Linux",
+    "section": "2.8 References",
+    "text": "2.8 References\n\nFedora documentation\nLinux filesystem hierarchy\nVirtualBox documentation",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Understanding Linux</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/terminal.html",
+    "href": "chapters/terminal.html",
+    "title": "3  Working with the Terminal",
+    "section": "",
+    "text": "3.1 Understand\nUNDERSTAND · EXPLORE · THINK · PRACTICE\nA shell maintains a current working directory, environment and command history. An absolute path starts at /; a relative path is interpreted from the current directory. ~ expands to a home directory in Bash.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Working with the Terminal</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/terminal.html#explore",
+    "href": "chapters/terminal.html#explore",
+    "title": "3  Working with the Terminal",
+    "section": "3.2 Explore",
+    "text": "3.2 Explore\npwd\ncd /etc\ncd -\ncd ~\nls -la\nls -lhS\nls -lt\nls -R ~/Documents\nls -r reverses the sort order; ls -R recursively lists directories. -F adds type indicators, -i shows inode numbers, -s reports allocated blocks and -X sorts by extension. ll is often an alias, not a portable command.\n\n\n\n\n\n\n\nCommand\nPurpose\n\n\n\n\nman ls\nRead a manual page\n\n\nls --help\nShow command options\n\n\nwhatis ls\nBrief description\n\n\napropos directory\nSearch manual descriptions\n\n\nwhoami, id\nCurrent identity\n\n\nwho, w, users\nLogin session information\n\n\nlast\nLogin history where supported\n\n\ndate, cal, bc\nDate, calendar and calculator (availability varies)\n\n\n\nsu changes user identity; su - requests a login-style environment. sudo executes a command under an authorized identity according to policy. Fedora commonly uses the wheel group for administrative access. Do not enable a root password just to run routine administrative commands.\nhistory 10\necho \"$HISTFILE\"\necho \"$PATH\"\nhistory -c clears the in-memory history list; it does not by itself guarantee removal of the persistent history file. Ctrl+C typically sends SIGINT, Ctrl+Z suspends a foreground job, and Ctrl+D signals end of input in typical terminal settings.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Working with the Terminal</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/terminal.html#common-mistakes",
+    "href": "chapters/terminal.html#common-mistakes",
+    "title": "3  Working with the Terminal",
+    "section": "3.3 Common mistakes",
+    "text": "3.3 Common mistakes\nPaths and command options are case sensitive. cd changes the shell’s directory; ls /etc lists a directory without entering it.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Working with the Terminal</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/terminal.html#practice",
+    "href": "chapters/terminal.html#practice",
+    "title": "3  Working with the Terminal",
+    "section": "3.4 Practice",
+    "text": "3.4 Practice\nFrom your home directory, visit /var/log, return to your previous directory and list hidden entries in long format. Find the manual description of pwd.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\ncd ~\ncd /var/log\ncd -\nls -la\nman pwd",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Working with the Terminal</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/terminal.html#references",
+    "href": "chapters/terminal.html#references",
+    "title": "3  Working with the Terminal",
+    "section": "3.5 References",
+    "text": "3.5 References\nGNU Bash · GNU Coreutils",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Working with the Terminal</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/files.html",
+    "href": "chapters/files.html",
+    "title": "4  Managing Files",
+    "section": "",
+    "text": "4.1 Understand\nUNDERSTAND · EXPLORE · THINK · PRACTICE\nA directory associates names with filesystem objects. An inode stores metadata; a hard link is another name for the same inode, whereas a symbolic link stores a pathname. A regular file and its hard link share content. A symbolic link can become dangling when its target disappears.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Managing Files</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/files.html#explore-in-a-sandbox",
+    "href": "chapters/files.html#explore-in-a-sandbox",
+    "title": "4  Managing Files",
+    "section": "4.2 Explore in a sandbox",
+    "text": "4.2 Explore in a sandbox\nmkdir -p ~/handbook-lab/files\ncd ~/handbook-lab/files\nprintf 'draft\\n' &gt; report.txt\nmkdir -p archive\ncp report.txt archive/copy.txt\nmv archive/copy.txt archive/final.txt\nln report.txt report-hard\nln -s report.txt report-soft\nls -li\nstat report.txt\nfile report.txt\ntouch creates a missing file or updates timestamps; mkdir -p creates missing parents. cp -r copies directory trees, cp -p attempts to preserve selected metadata, and mv renames or moves entries. Across filesystems, mv may copy and remove rather than simply rename. rmdir removes empty directories; rm -r removes trees. Inspect targets before deletion.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Managing Files</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/files.html#think",
+    "href": "chapters/files.html#think",
+    "title": "4  Managing Files",
+    "section": "4.3 Think",
+    "text": "4.3 Think\nWhat happens to each link if report.txt is removed? Why can hard links not normally cross filesystems?",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Managing Files</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/files.html#practice",
+    "href": "chapters/files.html#practice",
+    "title": "4  Managing Files",
+    "section": "4.4 Practice",
+    "text": "4.4 Practice\nCreate a project directory, copy a report into a backup directory, create both link types and compare inode numbers.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\nmkdir -p ~/handbook-lab/project ~/handbook-lab/backup\ncd ~/handbook-lab/project\nprintf 'status: ready\\n' &gt; status.txt\ncp status.txt ../backup/\nln status.txt status-hard\nln -s status.txt status-soft\nls -li",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Managing Files</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/files.html#references",
+    "href": "chapters/files.html#references",
+    "title": "4  Managing Files",
+    "section": "4.5 References",
+    "text": "4.5 References\nGNU Coreutils · inode(7)",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Managing Files</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/text.html",
+    "href": "chapters/text.html",
+    "title": "5  Processing Text",
+    "section": "",
+    "text": "5.1 Explore\nUNDERSTAND · EXPLORE · THINK · PRACTICE\nmore and less paginate output; tail -f follows appended data. grep -i ignores case, -w matches whole words, and -n includes line numbers. ^ and $ anchor patterns. Quote patterns to avoid shell expansion. wc -c counts bytes, wc -m characters and wc -w words.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Processing Text</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/text.html#explore",
+    "href": "chapters/text.html#explore",
+    "title": "5  Processing Text",
+    "section": "",
+    "text": "mkdir -p ~/handbook-lab/text\ncd ~/handbook-lab/text\nprintf 'INFO started\\nERROR disk\\nINFO ready\\n\\nERROR network\\n' &gt; events.log\ncat -n events.log\nhead -n 2 events.log\ntail -n 2 events.log\nless events.log\nsort events.log\nwc -l events.log\ngrep -n '^ERROR' events.log\ngrep -v '^INFO' events.log\ngrep -c '^ERROR' events.log\ngrep -n '^$' events.log",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Processing Text</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/text.html#find-filesystem-objects",
+    "href": "chapters/text.html#find-filesystem-objects",
+    "title": "5  Processing Text",
+    "section": "5.2 Find filesystem objects",
+    "text": "5.2 Find filesystem objects\nfind ~/handbook-lab -type f -name '*.log'\nfind ~/handbook-lab -maxdepth 2 -type d\nfind ~/handbook-lab -type f -size +1M\nfind ~/handbook-lab -type f -perm 644\nfind walks the filesystem; locate searches an index that may be stale. updatedb refreshes the index when the relevant package is installed. find -user and -group filter ownership. Multiple adjacent tests are implicitly ANDed. Size tests round to the specified unit; use bytes for exact thresholds.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Processing Text</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/text.html#practice",
+    "href": "chapters/text.html#practice",
+    "title": "5  Processing Text",
+    "section": "5.3 Practice",
+    "text": "5.3 Practice\nCount error records, identify empty lines and locate all log files in the sandbox.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\ngrep -c '^ERROR' ~/handbook-lab/text/events.log\ngrep -n '^$' ~/handbook-lab/text/events.log\nfind ~/handbook-lab -type f -name '*.log'",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Processing Text</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/text.html#references",
+    "href": "chapters/text.html#references",
+    "title": "5  Processing Text",
+    "section": "5.4 References",
+    "text": "5.4 References\nGNU grep · GNU Findutils · GNU Coreutils",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Processing Text</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/streams.html",
+    "href": "chapters/streams.html",
+    "title": "6  Connecting Commands",
+    "section": "",
+    "text": "6.1 Understand\nUNDERSTAND · EXPLORE · THINK · PRACTICE\nProcesses conventionally use file descriptors 0 (stdin), 1 (stdout) and 2 (stderr). The shell sets up redirections before executing commands. A pipeline connects stdout of one command to stdin of the next.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Connecting Commands</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/streams.html#understand",
+    "href": "chapters/streams.html#understand",
+    "title": "6  Connecting Commands",
+    "section": "",
+    "text": "Operator\nEffect\n\n\n\n\n&gt;\nReplace output file\n\n\n&gt;&gt;\nAppend output\n\n\n&lt;\nRead input from a file\n\n\n2&gt;\nRedirect errors\n\n\n2&gt;&1\nDuplicate current stdout onto stderr\n\n\n|\nConnect commands",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Connecting Commands</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/streams.html#explore",
+    "href": "chapters/streams.html#explore",
+    "title": "6  Connecting Commands",
+    "section": "6.2 Explore",
+    "text": "6.2 Explore\nmkdir -p ~/handbook-lab/streams\ncd ~/handbook-lab/streams\nseq 1 200 &gt; numbers.txt\nhead -n 80 numbers.txt | tail -n 21\nsort -n &lt; numbers.txt &gt; sorted.txt\nls missing 2&gt; errors.txt\nls missing numbers.txt &gt; combined.txt 2&gt;&1\nThe pipeline displays lines 60 through 80 inclusive. The number of lines is end - start + 1. Redirection order matters: &gt; out 2&gt;&1 differs from 2&gt;&1 &gt; out. /dev/null discards writes.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Connecting Commands</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/streams.html#common-mistakes",
+    "href": "chapters/streams.html#common-mistakes",
+    "title": "6  Connecting Commands",
+    "section": "6.3 Common mistakes",
+    "text": "6.3 Common mistakes\nsort &lt; file &gt; file truncates the input before sorting. Use a separate output file or an appropriate in-place option.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Connecting Commands</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/streams.html#practice",
+    "href": "chapters/streams.html#practice",
+    "title": "6  Connecting Commands",
+    "section": "6.4 Practice",
+    "text": "6.4 Practice\nCreate numbers 1–300, save lines 101–150 to a separate file and verify its length.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\nseq 1 300 &gt; numbers.txt\nhead -n 150 numbers.txt | tail -n 50 &gt; selection.txt\nwc -l selection.txt",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Connecting Commands</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/streams.html#references",
+    "href": "chapters/streams.html#references",
+    "title": "6  Connecting Commands",
+    "section": "6.5 References",
+    "text": "6.5 References\nGNU Bash redirections",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Connecting Commands</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/identities.html",
+    "href": "chapters/identities.html",
+    "title": "7  Managing Identities",
+    "section": "",
+    "text": "NotePlanned chapter\n\n\n\nUsers, groups and account management. Full content is not yet drafted.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Managing Identities</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/security.html",
+    "href": "chapters/security.html",
+    "title": "8  Securing the System",
+    "section": "",
+    "text": "NotePlanned chapter\n\n\n\nOwnership, permissions and special bits. Full content is not yet drafted.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Securing the System</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/storage.html",
+    "href": "chapters/storage.html",
+    "title": "9  Managing Storage",
+    "section": "",
+    "text": "NotePlanned chapter\n\n\n\nDisks, filesystems, mounting and LVM. Full content is not yet drafted.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Managing Storage</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/backup.html",
+    "href": "chapters/backup.html",
+    "title": "10  Backup and Recovery",
+    "section": "",
+    "text": "NotePlanned chapter\n\n\n\nArchiving and compression. Full content is not yet drafted.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Backup and Recovery</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html",
+    "href": "chapters/processes.html",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "",
+    "text": "11.1 Learning objectives\nThis chapter follows a process from its creation to termination, then applies the same concepts to services and scheduled tasks. It is written for the Fedora Linux laboratory and assumes familiarity with basic terminal commands.\nBy the end of this chapter, you should be able to:",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#learning-objectives",
+    "href": "chapters/processes.html#learning-objectives",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "",
+    "text": "Distinguish programs, scripts, processes, threads, shells and jobs.\nExplain PID, PPID, process creation, system calls, virtual memory and copy-on-write.\nInterpret process states, process trees, CPU time, memory usage and scheduling priority.\nInspect processes with ps, top, htop, pgrep, pidof and pstree.\nControl foreground and background jobs and send signals safely.\nAdjust niceness, manage services through systemd, and explain service-enable symbolic links.\nSchedule tasks using Cron and Anacron, including missed-job behavior, timestamp files, configuration and diagnostic commands.\nCombine these skills into a reproducible monitoring and scheduling exercise.\n\n\n\n\n\n\n\nWarningLaboratory safety\n\n\n\nPractice on your own Fedora VM. Do not terminate unfamiliar processes, edit production service files, or launch unbounded output-producing commands. In examples, capture the PID of a process that you started. Administrative commands require authorization. PIDs, dates and sample measurements in this chapter are illustrative; your VM will produce different values. Interactive activities are browser simulations, not a real Linux shell.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#from-program-to-process",
+    "href": "chapters/processes.html#from-program-to-process",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.2 From program to process",
+    "text": "11.2 From program to process\n\n11.2.1 Programs, scripts, processes and threads\nA program is a set of instructions, typically stored as an executable file or source code. A script contains instructions intended for an interpreter, such as Bash. A process is an executing instance of a program (including an instance waiting for input, sleeping, or stopped). It has a system-managed execution context and resources. One executable can be used by many processes at once.\nA thread is a schedulable execution context within a process. Threads of the same process share much of its memory and resources, but have their own stack and register state. Linux schedules tasks, including individual threads. A multithreaded browser may also create multiple separate processes; several Firefox PIDs are not necessarily just threads.\n\n\n\n\n\n\n\n\nConcept\nExample\nMeaning\n\n\n\n\nProgram\n/usr/bin/sleep\nExecutable stored on disk\n\n\nScript\nmonitor.sh\nSource instructions for Bash\n\n\nProcess\nsleep 300, PID 4301\nAn executing instance\n\n\nThread\nWorker in a browser process\nExecution context sharing process resources\n\n\nJob\nsleep 300 &, job 1\nA command or pipeline managed by one shell\n\n\n\nStart three instances of the same executable:\nsleep 300 &\nsleep 300 &\nsleep 300 &\njobs -l\nEach instance has a separate PID. GNU sleep pauses for the requested duration, then exits; it normally waits with very little CPU use.\n\n\n\nExample\nDuration\n\n\n\n\nsleep 300\n300 seconds = 5 minutes\n\n\nsleep 5s\n5 seconds\n\n\nsleep 5m\n5 minutes\n\n\nsleep 5h\n5 hours\n\n\nsleep 5d\n5 days\n\n\nsleep 0.5\nHalf a second\n\n\nsleep 1m 30s\n90 seconds in GNU sleep\n\n\n\nStop only the jobs you created when finished using the job numbers displayed by jobs, for example kill %1. Do not use a global name-based kill command to clean up a shared system.\n\n\n11.2.2 What the operating system keeps track of\nAn operating-system textbook describes process metadata as a Process Control Block (PCB). Linux represents tasks with kernel data structures, notably task_struct, plus associated structures.\n\n\n\n\n\n\n\nInformation\nPurpose\n\n\n\n\nPID and PPID\nIdentify tasks and parent relationships\n\n\nExecution state\nRunnable, sleeping, stopped, etc.\n\n\nCPU context\nRegisters, instruction pointer and stack information\n\n\nScheduling data\nScheduling policy, priority and accounting\n\n\nVirtual address space\nMemory mappings, page tables and address-space protection\n\n\nCredentials\nReal/effective UID and GID, groups and capabilities\n\n\nResources\nOpen file descriptors, working directory, other associations\n\n\n\nA process owner is determined by its credentials, not necessarily the person who originally launched the parent program. The effective UID matters for many access checks.\n\n\n11.2.3 The kernel and system calls\nThe kernel is the privileged core of Linux, not an ordinary user-space process. A shell is a user-space program. Every user-space process can request kernel services through system calls; a PPID is merely an identifier, not a gateway to the kernel.\nread(), write() and open() (or openat()) request I/O services. fork() creates a child, execve() replaces the current executable image, and the wait family retrieves child status. A C library call such as exit() performs library cleanup and invokes kernel termination mechanisms.\n\n  BashFirefoxPython\n  ↓ System calls ↓\n  Linux kernel — memory, processes, devices, files\n  ↓CPU · RAM · Storage · Devices\n\n\n\n11.2.4 PID, PPID and the process hierarchy\nA PID is an identifier within a PID namespace; it can be reused after a process exits. A PPID is the identifier of the current parent. It can change if the original parent dies.\nDuring boot, the kernel starts the initial user-space process, normally systemd on Fedora (PID 1). PID 2 is often kthreadd on a normal Linux host; it creates many kernel threads. A PPID of 0 in the process list does not mean the entire kernel is a normal process with PID 0. Names such as kworker refer to worker threads that perform kernel work. Containers or PID namespaces may show a different process at PID 1.\nps -p 1 -o pid,ppid,comm\nIllustrative output:\n    PID    PPID COMMAND\n      1       0 systemd\n\n\n\nComponent\nMeaning\n\n\n\n\nps\nProcess status snapshot\n\n\n-p 1\nSelect PID 1\n\n\n-o\nSpecify output fields\n\n\npid,ppid,comm\nShow identifiers and executable/command name\n\n\n\ncomm shows the task name (e.g. sleep); cmd or args shows command line arguments if available (e.g. sleep 300). To display these fields for all visible processes, use ps -e -o pid,ppid,comm. Do not run init to inspect PID 1: it may request a change in system state.\n\n  Explore a process tree\n  Select a process to see its parent and role. Intermediate processes are omitted in this illustrative tree.\n  \n    systemd · PID 1\n    \n      crond · 1459\n      terminal · 1800\n        bash · 2000\n          sleep · 2001bash · 2002\n        \n      \n      sshd · 1900\n    \n  \n  Select a process above.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#process-creation-and-memory",
+    "href": "chapters/processes.html#process-creation-and-memory",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.3 Process creation and memory",
+    "text": "11.3 Process creation and memory\n\n11.3.1 Fork, exec, wait and exit\nIn the traditional model for running an external command such as ls -l, an interactive Bash shell usually creates a child process, then the child replaces its inherited executable image with the requested program. Implementations can use optimizations and related interfaces; this is the conceptual model.\n\nfork: Create a child with its own PID and inherited execution context. In C the return value is 0 in the child and the child’s PID in the parent (or -1 on failure).\nexecve: Replace the program image in the child. A successful exec does not return to the old code and does not create a new PID.\nwait: The parent waits for a foreground child’s completion and retrieves its termination status. A background job lets the shell continue accepting commands.\nexit: A process terminates; the kernel releases its resources, retaining the status until it is collected.\n\n\n  Bash · PID 2000↓ fork()\n  Parent · 2000Shell continues↓ wait()Receives exit statusChild · 2001Inherited context↓ execve()ls -l · same PID 2001↓ exit\n\nShell builtins such as cd, read and export usually run in the current shell rather than needing an external process. That is why cd can change the shell’s working directory. A builtin executed in a subshell or a pipeline may have a different execution context.\n\n\n11.3.2 Parent versus child shells\necho \"$$\"\necho \"$PPID\"\nps -p $$ -o pid,ppid,user,tty,stat,cmd\nbash\necho \"$$\"\necho \"$PPID\"\nexit\necho \"$$\"\nTyping bash starts a nested interactive child shell within the same terminal. The parent waits. Compare the PIDs before, during and after. A new terminal tab often starts another shell, too. su - can create a login-style shell under another account; the immediate parent may be a su process.\nexample_value=10\nbash -c 'echo \"$example_value\"'\nexport example_value\nbash -c 'echo \"$example_value\"'\nThe first child normally prints an empty line and the second prints 10, assuming no previous export. An exported value is inherited through the environment when a program is started. A child cannot change its parent’s ordinary environment variables or working directory.\nCreate change-dir.sh:\n#!/bin/bash\ncd /tmp || exit 1\npwd\nCompare bash change-dir.sh, ./change-dir.sh (after granting execute permission), and source change-dir.sh from a test directory. The first two usually execute in a separate process; sourcing runs in the current shell. The sourced script’s exit can exit your current shell, so source only trusted code. If the script creates a file, that file remains when a child exits because it changed the shared filesystem, not the process’s private working directory.\n\n\n11.3.3 Virtual memory and copy-on-write (COW)\nProcesses have independent virtual address spaces. Virtual addresses are translated through page tables to physical memory. The address space can include reserved areas, executable code, libraries, file mappings, stack and heap; not all of it must reside in RAM.\nA naive fork would immediately duplicate private memory. Linux generally uses copy-on-write for private inherited pages: parent and child can initially map the same physical page with write protection. When one writes, the kernel handles the resulting page fault, makes a private copy if necessary, and updates that process’s mapping. The other process retains the old contents. Shared mappings explicitly designed for interprocess sharing behave differently.\n\n  Copy-on-write explorer\n  Fork a process with three resident private pages, then write to page B in the child.\n  After fork()Child writes to BReset\n  \n  \n\nStep by step: a write tries to modify a protected page, triggers a page fault, the kernel resolves it, and the write resumes. This kind of page fault is a normal memory-management event, not necessarily a crash. A child may also allocate much more RAM than its parent; this is not inherently an error. For instance, a small shell can launch a large browser. COW optimizes fork; it is not a fix for the child being larger than its parent.\n\n\n11.3.4 Scheduler and context switching\nThe CPU scheduler chooses runnable tasks to execute on available logical CPUs. On one CPU, several tasks may appear to run concurrently because the kernel switches among them rapidly. On multiple CPUs, tasks may run truly in parallel. A context switch saves the outgoing execution context and restores the next task’s context. The scheduler is one part of process management, not the entire kernel.\n\n Illustrative time-sharing on one logical CPU\n P1P2P3P1P3P2P1\n Time →   Example allocation only; not a literal Linux scheduling algorithm or fixed quantum.\n\nRead further: fork(2), execve(2), wait(2), Linux memory management, scheduler documentation.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#process-states-and-the-lifecycle",
+    "href": "chapters/processes.html#process-states-and-the-lifecycle",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.4 Process states and the lifecycle",
+    "text": "11.4 Process states and the lifecycle\nA process can exist without using the CPU. A ready task can execute as soon as scheduled; a running task is executing; a waiting task needs an event before it can continue. Linux normally groups running and runnable tasks under state R.\n\n Ready (R)Waiting for CPURunning (R)Executing instructions\n Ready ⇄ Running (dispatch / preemption)\n Sleeping (S / D)Running → waits for event → ReadyStopped (T)Active → stop signal → Stopped → continue → Runnable\n Exit → Zombie (Z), if status not yet collected → Reaped\n\n\n\n\nPrimary STAT code\nMeaning\n\n\n\n\nR\nRunning or runnable\n\n\nS\nInterruptible sleep (e.g. waiting for input or timer)\n\n\nD\nUninterruptible sleep, often I/O-related\n\n\nT\nStopped by job control or stop signal\n\n\nt\nStopped while traced/debugged\n\n\nZ\nZombie: terminated, status not yet reaped\n\n\nI\nIdle kernel thread\n\n\n\nAdditional characters in ps STAT can provide more context:\n\n\n\nModifier\nMeaning\n\n\n\n\n+\nMember of foreground process group\n\n\ns\nSession leader\n\n\nl\nMultithreaded\n\n\nN\nLow scheduling priority (positive nice value)\n\n\n&lt;\nHigh scheduling priority\n\n\n\nFor example, Sl+ means interruptible sleep, multithreaded, foreground process group. Ss is a sleeping session leader. Foreground/background is about terminal job control; running/sleeping is about scheduler state. A foreground sleep process is normally sleeping.\nAn orphan is a process whose parent has terminated. It may be adopted by PID 1 or an appropriate subreaper. A zombie has already terminated; its parent has yet to collect the status. A zombie normally consumes no ongoing CPU and has relinquished most resources. Sending SIGKILL to a zombie does not make it reaped; the responsible parent must collect its status or appropriate adoption must occur.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#inspecting-processes-with-ps",
+    "href": "chapters/processes.html#inspecting-processes-with-ps",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.5 Inspecting processes with ps",
+    "text": "11.5 Inspecting processes with ps\n\n11.5.1 Basic selection\nThe ps command produces a snapshot of process information. Unlike top, it does not continually refresh. By default on Linux procps it selects processes with the caller’s effective UID and same terminal; foreground and background processes can both appear.\nsleep 300 &\nmy_pid=$!\nps\nps -p \"$my_pid\" -o pid,ppid,stat,tty,etime,time,comm\nSample output for the second command:\n    PID    PPID STAT TT       ELAPSED     TIME COMMAND\n   4301    2000 S    pts/0      00:05 00:00:00 sleep\nETIME / ELAPSED is wall-clock time since start; TIME is accumulated CPU time. A process may exist for five minutes yet have used almost no CPU. This is why sleep is useful for monitoring examples, but not for measuring CPU competition.\n\n\n\nField\nInterpretation\n\n\n\n\nPID\nProcess identifier\n\n\nPPID\nParent process identifier\n\n\nTTY / TT\nControlling terminal\n\n\nTIME\nCumulative CPU time\n\n\nCMD / COMMAND\nCommand name or command line, depending on format\n\n\n\nTTY is historically named after a teletypewriter. tty prints the terminal device attached to standard input; GUI terminal tabs usually use pseudo-terminals (/dev/pts/0, /dev/pts/1). Virtual consoles may use tty1, tty2, etc. A ? in ps means no controlling terminal, a common situation for daemons and kernel threads.\n\n\n11.5.2 Options and output styles\nLinux procps supports UNIX options with a dash, BSD options without a dash and GNU long options.\n\n\n\n\n\n\n\nCommand\nSelection / display\n\n\n\n\nps\nSame effective user and terminal by default\n\n\nps a\nBroader selection of processes with terminals, across users\n\n\nps x\nInclude user’s processes without controlling terminals\n\n\nps ax\nAll visible processes\n\n\nps aux\nAll visible processes, user/resource-oriented format\n\n\nps -e or ps -A\nAll visible processes\n\n\nps -f\nFull format\n\n\nps -ef\nAll processes, full format\n\n\nps -l\nLong format\n\n\nps -p 4301\nSelect a PID\n\n\nps -u root\nSelect by effective user\n\n\nps -C sleep\nSelect by executable name\n\n\nps --pid 4301\nGNU long option for PID selection\n\n\nps -eo pid,ppid,user,stat,ni,comm\nAll processes with chosen columns\n\n\n\nPrefer ps aux over ps -aux; the dashed form has ambiguous historical meaning. The a option is not simply “foreground processes.”\n\n\n11.5.3 Reading ps -ef\nUID       PID  PPID  C STIME TTY      TIME     CMD\nroot        1     0  0 08:00 ?        00:00:01 /usr/lib/systemd/systemd\nstudent  2000  1800  0 08:05 pts/0    00:00:00 bash\nstudent  4301  2000  0 08:08 pts/0    00:00:00 sleep 300\n\n\n\nHeader\nMeaning\n\n\n\n\nUID\nEffective user (name or numeric UID)\n\n\nPID / PPID\nProcess and parent IDs\n\n\nC\nInteger CPU utilization calculated over the process lifetime\n\n\nSTIME\nStart time or date\n\n\nTTY\nControlling terminal\n\n\nTIME\nCPU time used\n\n\nCMD\nCommand with arguments when available\n\n\n\n\n\n11.5.4 Reading ps -l\nThe long format is useful for state and scheduling information. The columns may vary by version.\n\n\n\n\n\n\n\nHeader\nInterpretation\n\n\n\n\nF\nProcess flags (a bit field; not a simple state code)\n\n\nS\nPrimary process state\n\n\nUID\nUser ID\n\n\nPID / PPID\nProcess and parent IDs\n\n\nC\nLifetime CPU utilization, integer percentage\n\n\nPRI / NI\nScheduling priority representation and nice value\n\n\nADDR\nMemory address field (often shown as a dash on modern Linux)\n\n\nSZ\nSize in physical pages of the process’s core image, including text, data and stack\n\n\nWCHAN\nKernel function in which a sleeping task waits, when available\n\n\nTTY / TIME / CMD\nControlling terminal, CPU time and command\n\n\n\nRun ps -l and compare the state and priority columns against ps -o pid,stat,ni,pri,comm. Do not assume the numerical PRI shown by every tool uses the same scale.\n\n\n11.5.5 Reading ps aux\nUSER       PID %CPU %MEM    VSZ   RSS TTY   STAT START TIME COMMAND\nroot         1  0.1  0.8  40460 32564 ?     Ss   08:00 0:01 systemd\nstudent   2000  0.0  0.1  12340  4200 pts/0 Ss   08:05 0:00 bash\nstudent   4301  0.0  0.0   5400  1600 pts/0 S    08:08 0:00 sleep 300\n\n\n\nHeader\nMeaning\n\n\n\n\nUSER\nEffective user\n\n\nPID\nProcess ID\n\n\n%CPU\nCPU use averaged over elapsed process lifetime in ps\n\n\n%MEM\nRSS as a percentage of physical memory\n\n\nVSZ\nVirtual memory size (KiB in ordinary ps output)\n\n\nRSS\nResident set size (KiB), physical pages currently resident\n\n\nTTY\nControlling terminal\n\n\nSTAT\nPrimary state plus modifiers\n\n\nSTART\nStart time/date\n\n\nTIME\nAccumulated CPU time\n\n\nCOMMAND\nCommand line\n\n\n\nVSZ includes address-space allocations and mappings, so 4 GiB VSZ with 320 MiB RSS does not mean that 4 GiB RAM is occupied. Shared pages may appear in several processes’ RSS; summing every RSS can double-count memory. ps aux is useful for resource information; ps -ef makes parent relationships clearer.\n\n Read a process listing\n Switch formats or select a PID. The mock listing is a fixed teaching snapshot.\n Format ps -efps auxps -eo pid,ppid,stat,commPID All1200043014302\n \n \n\nReference: ps(1), including process selection, format specifiers and state codes.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#finding-processes-and-understanding-trees",
+    "href": "chapters/processes.html#finding-processes-and-understanding-trees",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.6 Finding processes and understanding trees",
+    "text": "11.6 Finding processes and understanding trees\npidof bash\npgrep bash\npgrep -x bash\npgrep -l bash\npgrep -a bash\nps -C bash -o pid,ppid,user,tty,cmd\nIf pgrep bash prints two PIDs, such as 3847 and 3946, there are two matching processes. They may belong to two terminal tabs, a nested shell, or a user-switch session; the two numbers do not identify the same process. Verify this in each tab with echo $$ and inspect the actual parent relationships:\nps -fp 3847,3946  # Replace with the actual live PIDs.\nPIDs 2795, 3068 and 3664 could similarly represent three Bash instances; su may be an intermediate parent. Do not infer the exact tree solely from a list of PIDs.\n\n\n\n\n\n\n\nCommand\nPurpose\n\n\n\n\npidof bash\nFind PIDs of a named program\n\n\npgrep bash\nMatch process names against a regular expression\n\n\npgrep -x bash\nRequire an exact name match\n\n\npgrep -l bash\nPID and process name\n\n\npgrep -a bash\nPID and full command line\n\n\npgrep -u root bash\nMatch by effective user and name\n\n\npgrep -P 2000\nFind direct children of PID 2000\n\n\npgrep -f backup.sh\nSearch full command lines; can match more than intended\n\n\npstree\nShow process hierarchy\n\n\npstree -p\nInclude PIDs\n\n\npstree -sp $$\nShow current shell and ancestors\n\n\npstree -p $$\nShow current shell and descendants\n\n\n\nIn a tree, NetworkManager───3*[{NetworkManager}] is an example of compressed display: braces mark threads, and the multiplier tells how many identical displayed branches were combined. pstree can hide/compress branches; it is not a full accounting of memory or CPU consumption.\n\n11.6.1 Why grep sometimes matches too much\nps aux | grep -i vi\nThe pipe passes the listing to grep; -i ignores letter case. This searches the whole text, including arguments or usernames. It may return a process named dconf-service because “service” contains “vi”. It may even return the grep process because its arguments contain the pattern.\nps aux | grep '[v]i'\npgrep -x vi\nps -C vi\nThe bracket trick commonly avoids grep matching its own displayed pattern, but does not solve broad substring matching elsewhere. Use exact process-name selection when appropriate. On a system where vi starts vim, check the actual executable name.\nReferences: pgrep/pkill, pidof, pstree.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#real-time-monitoring-with-top-and-htop",
+    "href": "chapters/processes.html#real-time-monitoring-with-top-and-htop",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.7 Real-time monitoring with top and htop",
+    "text": "11.7 Real-time monitoring with top and htop\ntop\n# Press q to quit.\nhtop\nInstall htop if it is missing and you are authorized: sudo dnf install htop. top periodically samples processes; htop provides an interactive visual interface with per-CPU meters, search and process tree. The exact columns, keys and presentation can vary by version/configuration.\n\n11.7.1 Understand the summary\nImagine a Fedora VM displaying 231 tasks, with 1 running, 230 sleeping, 0 stopped and 0 zombie. This is normal on an idle system: many processes are waiting for files, user input, network requests, or timers. A task count can include threads depending on display mode.\n\n\n\nCPU abbreviation\nInterpretation\n\n\n\n\nus\nUser-mode time for ordinary user tasks\n\n\nsy\nKernel/system-mode time\n\n\nni\nUser-mode time for niced tasks\n\n\nid\nIdle time\n\n\nwa\nTime accounted as I/O wait\n\n\nhi\nServicing hardware interrupts\n\n\nsi\nServicing software interrupts\n\n\nst\nSteal time, relevant to virtual machines sharing host CPU\n\n\n\nAn example sample with 97.7 id has about 2.3% non-idle accounting; not all non-idle categories are ordinary active CPU execution. CPU percentages are sampled over intervals, and process CPU percentages may exceed 100% in some multicore display modes.\n\n\n11.7.2 Load average is not CPU percentage\nLoad average shows the exponentially smoothed number of runnable and uninterruptibly sleeping tasks over approximately 1, 5 and 15 minutes. Example: 0.31, 0.13, 0.05. In a two-vCPU VM, a sustained load of 2 consisting only of runnable tasks can indicate roughly full CPU demand; load may also be high because of I/O waits. CPU 0 and CPU 1 in htop represent logical CPUs visible to the guest.\n\n\n11.7.3 Memory summary\n\n\n\n\n\n\n\n\nField\nExample (MiB)\nMeaning\n\n\n\n\nTotal\n3885.4\nPhysical RAM visible to the VM\n\n\nFree\n100.3\nCurrently unused RAM\n\n\nUsed\n2550.4\nUsed memory as reported by that tool/version\n\n\nBuff/cache\n1392.6\nBuffer/cache accounting\n\n\nAvailable\n1334.9\nEstimated memory available for new workload without swapping\n\n\nSwap used\n92.3\nSwap space occupied\n\n\n\nThese are illustrative screenshot-style numbers; summaries vary by tool version and some categories overlap or are calculated differently. Linux uses RAM for file caching when possible, so low free RAM alone is not proof of memory pressure. Available is usually a better starting point. Swap may be disk-backed or compressed RAM via zram (common in Fedora). Swap is not extra physical RAM.\n\n\n11.7.4 Process columns\n\n\n\nColumn\nMeaning\n\n\n\n\nPID\nProcess ID\n\n\nUSER\nEffective user\n\n\nPR / PRI\nDisplayed scheduling priority\n\n\nNI\nNice value\n\n\nVIRT\nVirtual address space\n\n\nRES\nResident memory (physical pages)\n\n\nSHR\nPotentially shared part of resident memory\n\n\nS\nState\n\n\n%CPU\nCPU utilization during sampling (top/htop)\n\n\n%MEM\nResident memory relative to total RAM\n\n\nTIME+\nAccumulated CPU time with finer precision\n\n\nCOMMAND\nTask name or command line\n\n\n\nIf a task shows VIRT 230 MiB, RES 6.61 MiB and SHR 3.75 MiB, the 230 MiB does not all reside in physical RAM. RES includes pages potentially shared with other tasks; SHR is not a precise measurement of exclusively shared physical pages.\n\n Virtual versus resident memory\n VIRT (MiB) RES (MiB) SHR (MiB) \n Virtual address space \n Resident memory \n Potentially shareable resident portion \n \n\n\n\n11.7.5 Keyboard controls\n\n\n\nAction\ntop\nhtop\n\n\n\n\nQuit\nq\nF10 or q\n\n\nHelp\nh or ?\nF1\n\n\nSort CPU\nP\nP (or F6 and choose CPU)\n\n\nSort memory\nM\nM (or F6 and choose memory)\n\n\nSend signal\nk\nF9\n\n\nChange nice\nr\nF7/F8 decrease/increase nice\n\n\nToggle individual CPU displays\n1\nUsually shown by default\n\n\nSearch / filter\nversion-dependent\nF3 / F4\n\n\nProcess tree\nV (forest mode in many versions)\nF5\n\n\n\nCtrl+C sends SIGINT (signal 2 on common Linux architectures) to the foreground process group. A message acknowledging signal 2 after interrupting htop does not by itself indicate a software malfunction. Prefer the normal quit key.\nReferences: top(1), htop documentation, proc_loadavg(5).",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#shell-parameters-exit-status-and-job-control",
+    "href": "chapters/processes.html#shell-parameters-exit-status-and-job-control",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.8 Shell parameters, exit status and job control",
+    "text": "11.8 Shell parameters, exit status and job control\n\n11.8.1 Special and positional parameters\nCreate process-info.sh:\n#!/bin/bash\nprintf 'Script: %s\\n' \"$0\"\nprintf 'PID: %s\\nPPID: %s\\n' \"$$\" \"$PPID\"\nprintf 'First: %s\\nSecond: %s\\n' \"$1\" \"$2\"\nprintf 'Argument count: %s\\n' \"$#\"\nprintf 'Argument: %s\\n' \"$@\"\nRun: bash process-info.sh \"Linux Lab\" Fedora. It receives two arguments, not three.\n\n\n\n\n\n\n\nParameter\nFunction\n\n\n\n\n$0\nShell or script invocation name\n\n\n$1, $2\nPositional arguments; use ${10} for the tenth\n\n\n$#\nNumber of positional arguments\n\n\n\"$@\"\nEach original argument as a separate word\n\n\n\"$*\"\nAll positional arguments joined using the first character of IFS (space by default)\n\n\n$?\nMost recent command/pipeline exit status\n\n\n$$\nInvoking shell PID; unchanged in some subshell contexts\n\n\n$PPID\nParent PID recorded by Bash\n\n\n$BASHPID\nPID of the current Bash process\n\n\n$!\nPID of the most recently started asynchronous job/process (for a pipeline, typically its last process)\n\n\n\n\n How quoting changes arguments\n $ ./script.sh \"Linux Lab\" Fedora\n \"$@\"\"$*\"\n \n\n\n\n11.8.2 Exit status, not an error number\nBash tests exit status: zero generally means success; a nonzero value has a command-specific meaning. An exit status is different from the printed standard output.\nls /etc\necho $?\nnot_a_real_command\necho $?\nfalse\necho $?\necho $?\nThe last two echoed values are 1 then 0, because the first echo itself succeeded. Capture a status immediately when needed: status=$?.\n\n\n\nStatus\nTypical interpretation in Bash\n\n\n\n\n0\nSuccess\n\n\n1\nGeneral failure, or a false test\n\n\n2\nIncorrect usage or syntax in some commands\n\n\n126\nFound but not executable\n\n\n127\nCommand not found (not a syntax error)\n\n\n130\nTermination by SIGINT (128 + 2)\n\n\n137\nTermination by SIGKILL (128 + 9)\n\n\n143\nTermination by SIGTERM (128 + 15)\n\n\n\nThe 128 + signal convention is Bash’s reported status for a command terminated by a fatal signal, not proof that every program returning that number was signaled.\n\n\n11.8.3 Foreground and background\nA foreground job normally owns terminal interaction while the shell waits. A background job lets the shell accept other commands. A job may contain multiple processes in a pipeline; job IDs such as %1 are local to the shell, not system PIDs.\nsleep 300\n# Waits for completion; the prompt is normally unavailable meanwhile.\nsleep 300 &\n# Sample output: [1] 4301\necho \"$!\"\njobs -l\nThe bracket number is the job number; 4301 is an example PID. A background job that tries to read from its controlling terminal may be stopped by SIGTTIN. Background does not mean daemon or sleeping.\n\n\n\n\n\n\n\nControl\nResult\n\n\n\n\ncommand &\nStart asynchronously\n\n\njobs, jobs -l\nList this shell’s jobs, with PIDs using -l\n\n\nCtrl+Z\nSend terminal stop signal (SIGTSTP) to foreground group\n\n\nbg %1\nResume stopped job 1 in background\n\n\nfg %1\nMove job 1 to foreground; resume if stopped\n\n\nCtrl+C\nSend SIGINT to foreground group\n\n\nwait \"$my_pid\"\nWait for a child and obtain its status (after capturing PID)\n\n\n\n\n Job control simulator\n Run sleep, suspend it, resume it in the background, bring it forward, then interrupt it. This simulation does not execute Linux commands.\n \n sleep 300sleep 300 &Ctrl+Zbg %1fg %1Ctrl+Cjobs -lReset\n \n\nTry the sequence in a terminal, observing the status with ps -C sleep -o pid,ppid,stat,comm in a second terminal. Use jobs in the original shell; it does not enumerate every process on your machine. A stopped task normally shows T. Continuing a sleep does not guarantee the remaining wall-clock delay is preserved exactly.\nReferences: Bash special parameters, exit status, job control basics.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#process-signals-and-safe-termination",
+    "href": "chapters/processes.html#process-signals-and-safe-termination",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.9 Process signals and safe termination",
+    "text": "11.9 Process signals and safe termination\nA signal is a kernel-mediated notification delivered to a process or process group. The name kill is historical: the command sends a signal, which may cause termination, suspension, continuation, or an application-specific reaction.\nkill -l\n\n\n\n\n\n\n\n\nSignal\nNumber on Fedora x86/ARM64\nTypical/default effect\n\n\n\n\nSIGHUP\n1\nHangup; terminate unless handled differently\n\n\nSIGINT\n2\nInterrupt; terminate unless handled differently\n\n\nSIGKILL\n9\nForced termination, cannot be caught, blocked or ignored\n\n\nSIGTERM\n15\nRequest termination; can be handled\n\n\nSIGCONT\n18\nContinue a stopped process\n\n\nSIGSTOP\n19\nForce stop; cannot be caught, blocked or ignored\n\n\nSIGTSTP\n20\nTerminal stop; normally stops, may be handled\n\n\n\nUse symbolic signal names in scripts where possible because numeric assignments vary by architecture. Ctrl+C and Ctrl+Z normally signal the foreground process group, not just one PID; they do not send the same signal.\nSIGTERM versus SIGKILL: send SIGTERM first to give a responsive application a chance to perform its own cleanup if it supports a handler. SIGKILL prevents the application from performing custom cleanup; pending disk writes or application state can be lost, although the kernel still releases process resources. A task stuck in uninterruptible sleep may not disappear immediately even after SIGKILL. SIGHUP defaults to termination but some daemons reload configuration when they receive it; consult the application documentation.\nsleep 300 &\nmy_pid=$!\nps -p \"$my_pid\" -o pid,stat,comm\nkill -STOP \"$my_pid\"\nps -p \"$my_pid\" -o pid,stat,comm\nkill -CONT \"$my_pid\"\nkill -TERM \"$my_pid\"\nwait \"$my_pid\"\necho \"$?\"\nThe final status is normally 143 on Bash if sleep was terminated by SIGTERM. Similarly, kill \"$my_pid\", kill -15 \"$my_pid\" and kill -SIGTERM \"$my_pid\" request SIGTERM; kill -9 \"$my_pid\" sends SIGKILL. Verify any PID immediately before use: PIDs can be reused. SIGCONT resumes execution but does not itself grant terminal foreground ownership.\n\n Signal lifecycle explorer\n Send signals to an illustrative process with default signal dispositions. Stop and continue it; then compare termination signals.\n \n SIGSTOP (19)SIGTSTP (20)SIGCONT (18)SIGTERM (15)SIGINT (2)SIGKILL (9)New process\n \n\n\n11.9.1 Selecting targets\n\n\n\nCommand\nSelection\n\n\n\n\nkill -TERM PID\nOne PID (substitute actual number)\n\n\nkill -HUP PID\nSends hangup signal\n\n\npkill -x sleep\nExact-name matches, default SIGTERM\n\n\npkill -9 -x sleep\nExact-name matches, SIGKILL\n\n\nkillall sleep\nLinux name-based matching, default SIGTERM\n\n\n\nName-based commands can affect several processes, including other sessions or users when permissions allow. Inspect matching targets first using pgrep -a -x sleep. An unprivileged user generally can signal their own processes subject to credential rules; administrative privileges can broaden scope.\nReference: signal(7), kill(1).",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#cpu-scheduling-priority-nice-and-renice",
+    "href": "chapters/processes.html#cpu-scheduling-priority-nice-and-renice",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.10 CPU scheduling priority: nice and renice",
+    "text": "11.10 CPU scheduling priority: nice and renice\nFor normal time-sharing scheduling, Linux uses niceness values from -20 through 19. There are 40 possible integer values. A higher numerical nice value generally means less CPU scheduling weight relative to competing tasks, not a guaranteed CPU percentage or completion order.\nFor normal tasks, the priority shown by top commonly follows PR = 20 + NI. Other tools may use different conventions, and real-time policies (often shown as rt) are not described by this formula. Nice is a relative scheduling influence, not the same as real-time priority.\n\n\n\nNI\nTypical PR in top\nNormal scheduling preference\n\n\n\n\n-20\n0\nHighest niceness-based preference\n\n\n-10\n10\nHigher\n\n\n0\n20\nDefault\n\n\n10\n30\nLower\n\n\n19\n39\nLowest\n\n\n\n\n CPU priority explorer\n Nice value \n NI0Typical top PR20\n \n \n Assumes parent NI = 0 and normal scheduling. Negative adjustments normally need permission.\n\n\n11.10.1 Starting a process with nice\nnice -n 10 sleep 300 &\nmy_pid=$!\nps -p \"$my_pid\" -o pid,ppid,ni,comm\nGNU nice -n 10 adjusts the inherited nice value by +10. Without -n, the default adjustment is +10. If the parent nice value is 5, the child will typically have NI 15, not 10 (subject to bounds and permissions).\n\n\n11.10.2 Changing an existing process with renice\nrenice 15 -p \"$my_pid\"\nps -p \"$my_pid\" -o pid,ni,comm\nkill \"$my_pid\"\nOn Linux util-linux renice, the plain numeric value normally sets an absolute nice value. -p selects PIDs; -g selects process groups and -u users (use care with these broader targets). In current util-linux, --priority explicitly selects an absolute value and --relative a change; -n can become relative if POSIXLY_CORRECT is set. Check the local manual for the installed version.\n\n\n\n\n\n\n\n\nOperation\nnice\nrenice\n\n\n\n\nWhen\nBefore executing a command\nExisting process\n\n\nInput\nRelative adjustment and command\nNew absolute value by default, and PID/other selector\n\n\nPID\nNot required\nNormally required for a single process\n\n\nEffect\nLaunches command with changed nice\nUpdates a running process\n\n\n\n\n\n11.10.3 User privileges\nA normal user can usually increase nice for processes they own, thereby lowering their scheduling preference; decreasing nice usually needs suitable resource limits or privileges (e.g. CAP_SYS_NICE). Moving from NI 10 back to 0 increases scheduling preference, even though 0 is the default; it can fail.\n\n\n\nOld NI → new NI\nTypical unprivileged result\n\n\n\n\n0 → 10\nAllowed for own process\n\n\n10 → 19\nAllowed\n\n\n19 → 10\nDenied without suitable privilege/limit\n\n\n10 → 0\nDenied without suitable privilege/limit\n\n\n0 → -20\nDenied without suitable privilege/limit\n\n\n\nOn an authorized lab VM, an administrator may use sudo renice -20 -p PID after confirming the PID and purpose, but raising priority unnecessarily is not recommended.\n\n\n11.10.4 Observe actual CPU competition safely\nSleep is good for observing NI and PR, not for comparing CPU utilization because it is usually not runnable. To observe competing CPU-bound tasks, run two bounded jobs on the same allowed logical CPU (replace 0 with an available CPU; check taskset -pc $$):\ntaskset -c 0 timeout 20s yes &gt; /dev/null &\ntaskset -c 0 nice -n 10 timeout 20s yes &gt; /dev/null &\ntop\nAssuming normal scheduling, comparable cgroups and the same inherited NI of zero, the NI 0 task will typically receive more CPU time. Linux scheduling weights for nice 0 and 10 are approximately 1024 and 110, suggesting about 90% versus 10% of a single CPU under idealized equal conditions. Other tasks, autogroups, cgroups, affinity, scheduling policy and VM overhead can change results.\n\n Approximate scheduling shares\n Task A nice Task B nice \n \n \n \n Simplified model using Linux nice-to-weight values, not a benchmark or guaranteed allocation.\n\nThe timeout prevents a workload from continuing indefinitely, and redirecting output avoids filling the terminal or disk. Never use an enormous seq range redirected into a real file just to generate load.\nReferences: sched(7), GNU nice, renice(1).",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#daemons-and-systemd-services",
+    "href": "chapters/processes.html#daemons-and-systemd-services",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.11 Daemons and systemd services",
+    "text": "11.11 Daemons and systemd services\nA daemon is a long-running process typically providing a service without direct terminal interaction. The letter d at the end of a name is a convention, not a definition. sleep 300 & is a background job, not automatically a daemon.\n\n\n\nService/program\nRole\n\n\n\n\nsystemd\nSystem and service manager (usually PID 1)\n\n\ncrond\nCron scheduling daemon\n\n\nsshd\nSSH server\n\n\nhttpd\nHTTP server\n\n\nsystemd-journald\nSystem journal service\n\n\n\nA service manager tracks services through unit definitions, dependencies, and control groups. A target groups units into a synchronization/boot goal (for example, multi-user.target).\n\n11.11.1 Installing and checking Cron in Fedora\nrpm -q cronie\nsudo dnf install cronie      # Only if missing and authorized\nsystemctl status crond\nsudo systemctl enable --now crond\nCronie is the package/implementation; Cron is the scheduling mechanism; crond is the running daemon; crontab means the schedule and its management utility. systemd manages the service, and systemctl communicates with the manager.\n\n\n11.11.2 Start is not enable\n\n\n\n\n\n\n\nCommand (with sudo when required)\nEffect\n\n\n\n\nsystemctl start crond\nStart now\n\n\nsystemctl stop crond\nStop now\n\n\nsystemctl enable crond\nConfigure automatic startup via unit dependencies\n\n\nsystemctl disable crond\nUndo enablement; does not necessarily stop now\n\n\nsystemctl restart crond\nStop/start service\n\n\nsystemctl enable --now crond\nEnable and start\n\n\nsystemctl disable --now crond\nDisable and stop\n\n\nsystemctl is-active crond\nCheck current activation\n\n\nsystemctl is-enabled crond\nCheck enablement\n\n\n\nAn enabled service may be stopped; a disabled service can be running. A normally enabled service starts during the appropriate boot target, so manual startup each time is unnecessary. Dependencies, failures, masking and configuration can affect actual behavior.\n\n systemctl service lab\n Change current runtime state and boot enablement independently, then simulate a reboot.\n Runtime stateBoot configuration\n startstopenabledisableenable --nowdisable --nowrestartSimulate reboot\n \n\n\n\n11.11.3 Interpret systemctl status\ncrond.service - Command Scheduler\n     Loaded: loaded (/usr/lib/systemd/system/crond.service; enabled; preset: enabled)\n     Active: active (running)\n   Main PID: 1459 (crond)\n      Tasks: 1\n     Memory: 984K\n        CPU: 26ms\n     CGroup: /system.slice/crond.service\n\n\n\n\n\n\n\nField\nMeaning\n\n\n\n\nLoaded\nUnit definition loading and enablement information\n\n\nPreset\nDefault enablement policy, not necessarily current state\n\n\nActive\nCurrent service state\n\n\nMain PID\nPrincipal process tracked for this service\n\n\nTasks\nTasks in the service control group\n\n\nMemory\nMemory attributed to the service group (depending on accounting)\n\n\nCPU\nAccumulated CPU accounting\n\n\nCGroup\nKernel resource-control group associated with the unit\n\n\nInvocation\nUnique identifier for a particular activation cycle\n\n\nDrop-In\nAdditional unit configuration files\n\n\n\nMessages such as Started crond.service and Stopped crond.service are journal records. Inspect them with:\njournalctl -u crond\njournalctl -u crond -f\nUse Ctrl+C to exit the live journal follow.\n\n\n11.11.4 Why does enable create a symbolic link?\nThe packaged unit on Fedora commonly resides at /usr/lib/systemd/system/crond.service. Its install metadata may contain:\n[Install]\nWantedBy=multi-user.target\nEnabling it creates a link that represents a wanted dependency under the target’s wants directory:\n\n /etc/systemd/system/multi-user.target.wants/crond.service\n ↓ symbolic link to ↓\n /usr/lib/systemd/system/crond.service\n When multi-user.target is activated, the installed wants relationship requests activation of the service. The unit definition remains in its original location.\n\nsystemctl cat crond\nls -l /etc/systemd/system/multi-user.target.wants/crond.service\nreadlink -f /etc/systemd/system/multi-user.target.wants/crond.service\nDisabling removes enablement links as appropriate, without uninstalling the program or deleting the packaged unit. It does not necessarily stop a service already running. A symbolic link here represents configuration, not just a convenient shortcut. The exact target and path come from the installed unit.\nReferences: systemctl, systemd.unit, journalctl.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#periodic-scheduling-with-cron",
+    "href": "chapters/processes.html#periodic-scheduling-with-cron",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.12 Periodic scheduling with Cron",
+    "text": "11.12 Periodic scheduling with Cron\nCron is appropriate for jobs that should run at specific calendar times, for example a backup every evening. On a conventional Cronie setup, crond monitors schedules without opening a graphical terminal.\n\n11.12.1 User crontab syntax\nminute hour day-of-month month day-of-week command\n\n\n\nField\nValues\n\n\n\n\nMinute\n0–59\n\n\nHour\n0–23\n\n\nDay of month\n1–31 (valid dates only)\n\n\nMonth\n1–12, or supported names\n\n\nDay of week\n0–7, Sunday is 0 or 7\n\n\n\n\n\n\nDay\nValue\n\n\n\n\nSunday\n0 or 7\n\n\nMonday\n1\n\n\nTuesday\n2\n\n\nWednesday\n3\n\n\nThursday\n4\n\n\nFriday\n5\n\n\nSaturday\n6\n\n\n\nAn asterisk means all valid values; commas specify a list; a hyphen defines a range; slash specifies a step within a field. Steps are calendar-field steps, not arbitrary elapsed timers.\n\n\n\nExpression\nMeaning\n\n\n\n\n* * * * *\nEvery minute\n\n\n2 * * * *\nAt minute 2 of every hour\n\n\n*/5 * * * *\nEvery 5 minutes\n\n\n3,5 * * * *\nAt minutes 3 and 5 of each hour\n\n\n0 */2 * * *\nAt even-numbered hours, minute 0\n\n\n0 9 * * *\nEvery day at 09:00\n\n\n0 9,17 * * *\nDaily at 09:00 and 17:00\n\n\n0 9 * * 1-5\nMonday–Friday at 09:00\n\n\n5 4 * * 2\nEvery Tuesday at 04:05\n\n\n30 21 * * 0,4\nSunday and Thursday at 21:30\n\n\n0 12 15 * *\nFifteenth day of each month at noon\n\n\n0 12 11 9 *\nSeptember 11 at noon each year\n\n\n0 0 1 1 *\nJanuary 1 at midnight\n\n\n\n\n\n\n\n\n\nImportantThe calendar-day OR rule\n\n\n\nWith conventional Cronie syntax, if both the day-of-month and day-of-week fields are restricted, a match on either is sufficient (other fields must still match). For example, 3 10 15 2,3 7 means 10:03 in February or March, on the 15th or on Sundays, not only a Sunday falling on the 15th.\n\n\nIf the intended task should run on September 11 only when it is Tuesday, Friday, or Sunday, use a shell check; do not rely on the two restricted fields as AND.\n12 4 11 9 * case \"$(date +\\%u)\" in 2|5|7) /path/to/seq ;; esac\nThe path is a placeholder for an actual executable or script, not necessarily the GNU seq command. Cron treats unescaped percent signs specially even in quoted command text, so use \\% when the literal percent is needed. date +%u uses 1=Monday through 7=Sunday. The crontab schedule recurs annually, not just once. For a one-time job, consider a suitable one-time scheduling mechanism such as at if installed.\n\n Build and test a cron expression\n Enter numeric values, wildcards, comma-lists, ranges or steps. Pick a local date and time to test whether the job matches, including the day-of-month/day-of-week OR rule.\n \n   MinuteHourDayMonthWeekday\n \n Command\n Every 5 minutesSun/Thu 21:30Calendar OR example\n Test local date and time \n \n Copy entry\n\nThe builder models numeric five-field schedules and ordinary calendar matching. It does not model time-zone transitions, special macros, environment variables, named days/months, all Cronie extension syntax, or daemon uptime. Check man 5 crontab for the installed implementation.\n\n\n11.12.2 Managing schedules\n\n\n\n\n\n\n\nCommand\nFunction\n\n\n\n\ncrontab -e\nEdit current user’s crontab\n\n\ncrontab -l\nList current user’s crontab\n\n\nsudo crontab -u student -l\nList another user’s crontab, when authorized\n\n\nsudo crontab -u student -e\nEdit another user’s table, when authorized\n\n\ncrontab -r\nRemove the entire current user’s table\n\n\ncrontab -i -r\nPrompt before removing the entire table\n\n\n\nAvoid deleting an entire table merely to remove a single task; edit its line instead. A user crontab has five time fields plus a command. System crontabs such as /etc/crontab and files in /etc/cron.d include a username field before the command.\n\n\n11.12.3 System-wide periodic directories\n\n\n\n\n\n\n\nLocation\nTypical role on a Cronie-based Linux system\n\n\n\n\n/etc/crontab\nSystem-wide crontab, with a username field\n\n\n/etc/cron.d/\nAdditional system crontabs, with username fields\n\n\n/etc/cron.hourly/\nScripts run by a configured hourly wrapper\n\n\n/etc/cron.daily/\nDaily scripts (often coordinated by Anacron)\n\n\n/etc/cron.weekly/\nWeekly scripts\n\n\n/etc/cron.monthly/\nMonthly scripts\n\n\n/var/spool/cron/\nTypical Fedora/Cronie per-user crontab storage; use crontab -e instead of editing spool files directly\n\n\n\nThese paths are conventions, not magic directories: a scheduler must be configured to invoke their scripts. Inspect the installed files to discover the actual arrangement. Cronie also supports shortcuts such as @reboot, @daily, @weekly and @monthly; for example, @daily /home/student/backup.sh is equivalent to a daily midnight entry in conventional Cronie. @reboot means when the cron daemon starts, not necessarily the instant the kernel boots.\n\n\n11.12.4 A safe practical experiment\nCreate $HOME/cron-test.sh:\n#!/bin/bash\n/usr/bin/date &gt;&gt; \"$HOME/cron_test.log\"\nUse crontab -e and add a line (substitute the actual absolute home path):\n* * * * * /bin/bash /home/student/cron-test.sh\nCheck systemctl is-active crond. After the next minute boundary or two, inspect cat ~/cron_test.log. Remove only the test entry when finished. Use absolute paths in jobs because their PATH and working environment can differ from interactive Bash; commands should not require an interactive password or terminal input. Redirect standard output and error if needed:\n0 9 * * * /bin/bash /home/student/backup.sh &gt;&gt; /home/student/backup.log 2&gt;&1\nA user crontab runs under that user’s identity, not automatically root. Authorized administrators can configure root’s crontab for tasks requiring root. Conventional Cron does not generally replay a task missed while the machine was off, although some implementations adjust certain clock changes. This limitation motivates Anacron.\nReferences: crontab(5), crontab(1), crond(8).",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#anacron-overdue-periodic-tasks",
+    "href": "chapters/processes.html#anacron-overdue-periodic-tasks",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.13 Anacron: overdue periodic tasks",
+    "text": "11.13 Anacron: overdue periodic tasks\nAnacron is a periodic scheduler for systems that are not continuously available. Its interval is expressed in days, rather than precise hours and minutes. Unlike crond, Anacron is usually invoked, evaluates due work, executes appropriate jobs, and exits. A configured invoker (Cronie in the laboratory example) is needed.\nSuppose a conventional cron backup is scheduled at 09:00, but the VM is switched off until 11:00. The particular 09:00 cron run will normally be missed. A daily Anacron backup can run once later when invoked and permitted by its configuration. It does not guarantee immediate execution at boot.\n\n\n\n\n\n\n\n\nFeature\nCron\nAnacron\n\n\n\n\nSchedule\nCalendar times\nPeriod in days or monthly macro\n\n\nMinimum typical interval\nMinute\nDay\n\n\nMissed job while computer off\nUsually skipped\nDue periodic work can run later\n\n\nLong-running daemon\ncrond\nNormally invoked on demand\n\n\nPer-job date record\nNot required in this form\nTimestamp file\n\n\nDelays\nScheduled minute\nBase delay and configured random delay\n\n\nConfiguration\nUser/system crontabs\n/etc/anacrontab\n\n\nUseful for\nPrecise calendar schedules, usually-on systems\nDaily/weekly/monthly maintenance on intermittently available machines\n\n\n\n\n11.13.1 Timestamps are not process checkpoints\nAnacron normally stores per-job dates under /var/spool/anacron/. A lab system may have cron.daily, cron.weekly and cron.monthly files.\nsudo ls -l /var/spool/anacron/\nsudo cat /var/spool/anacron/cron.daily\nExample stored date: 20261226 (YYYYMMDD). Anacron checks whether a job is due by comparing date information against its configured interval. After a job finishes, Anacron records the date; this is not necessarily evidence that the command succeeded. An absent/overdue timestamp can make a job eligible. If power was off for five days, a daily job generally runs once, not five times.\nThe timestamp is not a save of CPU registers, memory or execution progress. Anacron does not resume an interrupted backup from its previous instruction; it starts the defined command again, when due. Anacron is not a checkpoint/restart system. The job itself should handle incomplete work appropriately.\n\n\n11.13.2 Configuration: /etc/anacrontab\nInspect, rather than assume, your installed configuration:\ncat /etc/anacrontab\nA commonly shipped Cronie configuration (matching the Fedora laboratory example) is:\nSHELL=/bin/sh\nPATH=/sbin:/bin:/usr/sbin:/usr/bin\nMAILTO=root\nRANDOM_DELAY=45\nSTART_HOURS_RANGE=3-22\n\n1         5   cron.daily    nice run-parts /etc/cron.daily\n7        25   cron.weekly   nice run-parts /etc/cron.weekly\n@monthly 45   cron.monthly  nice run-parts /etc/cron.monthly\nSource: Cronie example anacrontab. Distribution packages can differ.\n\n\n\n\n\n\n\nVariable\nPurpose\n\n\n\n\nSHELL\nShell used for job commands\n\n\nPATH\nCommand search path\n\n\nMAILTO\nRecipient of job output if configured mail delivery is available\n\n\nRANDOM_DELAY\nMaximum additional randomized delay, minutes\n\n\nSTART_HOURS_RANGE\nAllowed hour range for job scheduling\n\n\n\nJob format: period-in-days delay-in-minutes job-identifier command. For example, 1 5 mybackup /home/student/backup.sh represents a daily eligible job with a five-minute base delay. A unique job identifier is used for logging and associated timestamp records. The macros @daily and @weekly correspond to one and seven days; @monthly follows the monthly rule rather than a constant 30 days.\n\n\n11.13.3 Base delay, random delay and allowed hours\nA configured random delay of 45 minutes allows an added delay from zero to the configured maximum (subject to the implementation). The intended total is base + randomly selected addition.\n\n\n\nJob\nBase (min)\nMax extra (min)\nIllustrative total range\n\n\n\n\ncron.daily\n5\n45\n5–50\n\n\ncron.weekly\n25\n45\n25–70\n\n\ncron.monthly\n45\n45\n45–90\n\n\n\nWhy randomize? Thousands of machines starting backups at the same time may overload a server; spreading start times reduces synchronized demand. Delay is not caused by the timestamp file. START_HOURS_RANGE=3-22 permits starting jobs in the 03-through-22 hour window according to Cronie configuration; if the permitted window is missed, the job may be deferred to another day. It is not a promise that Anacron runs continuously during the interval.\n\n Missed-job and delay simulator\n Choose the elapsed whole days since the last recorded finish, configured period, invocation time and a simulated random offset.\n Days elapsed Period (days) Base delay 5 min (daily)25 min (weekly)45 min (monthly example)0 minInvocation \n Simulated random offset (0–45 min) \n Base + randomIllustrative planned start\n \n Uses whole-day periods and a simplified 03:00–22:59 start window. Does not model @monthly calendar eligibility, invocation conditions, locking or serialization; these can defer execution further.\n\n\n\n11.13.4 run-parts and nice\nrun-parts /etc/cron.daily runs eligible scripts in that directory according to its local implementation’s rules (including filename and executability checks). nice run-parts /etc/cron.daily starts that command with a default +10 niceness adjustment, reducing its relative CPU scheduling weight. Descendants normally inherit the nice value. Scheduled jobs can therefore operate without unnecessarily competing with interactive tasks.\n\n\n11.13.5 How Cron and Anacron are connected on the lab system\nCronie provides a common integration pattern. In /etc/cron.d/0hourly, the system entry may be:\n01 * * * * root run-parts /etc/cron.hourly\nSource: Cronie 0hourly example. It runs eligible hourly scripts as root at minute 1. Among them is often /etc/cron.hourly/0anacron, which decides whether to invoke Anacron.\n\n systemd → crond (service)↓ every hour, minute 1 ↓\n /etc/cron.d/0hourly → run-parts /etc/cron.hourly↓\n 0anacron → check conditions → invoke anacron↓\n /etc/anacrontab + /var/spool/anacron timestamps↓ due jobs ↓\n cron.dailycron.weeklycron.monthly\n\nCron calls Anacron in this arrangement, not the reverse. It gives Anacron regular opportunities to evaluate its day-based schedule, not minute-based scheduling semantics. Other distributions may use boot-time invocation or systemd timers.\nInspect the wrapper:\ncat /etc/cron.d/0hourly\ncat /etc/cron.hourly/0anacron\nA simplified equivalent of the date-check portion is:\nday=\"\"\nif test -r /var/spool/anacron/cron.daily; then\n    day=$(cat /var/spool/anacron/cron.daily)\nfi\nif [ \"$(date +%Y%m%d)\" = \"$day\" ]; then\n    exit 0\nfi\n# Remaining invocation and power-policy checks depend on the installed script.\ntest -r checks readability. Command substitution stores the date; historical wrappers may use backticks instead of the clearer $(...) syntax. If the daily timestamp already matches today, the wrapper may exit successfully without invoking Anacron again. Some versions also check AC/battery power policy and skip invocation on battery. Look at the actual installed wrapper rather than treating its conditions as universal.\n\n\n11.13.6 Run an isolated Anacron lab\nCheck package availability: rpm -q cronie-anacron. If missing, on an authorized Fedora lab VM install it using sudo dnf install cronie-anacron.\nInstead of editing the system’s real daily jobs for a first experiment, create a temporary configuration and separate timestamp spool. Use the local Anacron man page to confirm these options.\nlab=$(mktemp -d)\nmkdir \"$lab/spool\"\nprintf '1 0 labtest /usr/bin/date &gt;&gt; \"%s/test.log\"\\n' \"$lab\" &gt; \"$lab/anacrontab\"\nanacron -T -t \"$lab/anacrontab\"\nanacron -f -n -d -t \"$lab/anacrontab\" -S \"$lab/spool\" labtest\ncat \"$lab/test.log\"\ncat \"$lab/spool/labtest\"\n\n\n\n\n\n\n\nOption\nFunction\n\n\n\n\n-T\nTest Anacron configuration\n\n\n-t FILE\nUse an alternate configuration file\n\n\n-S DIR\nUse an alternate timestamp directory\n\n\n-f\nForce selected jobs regardless of timestamps\n\n\n-n\nIgnore configured delays; also implies serialized execution\n\n\n-d\nKeep Anacron in foreground for inspection\n\n\n-s\nSerialize jobs\n\n\n-u\nUpdate timestamps without running commands (avoid unless intentional)\n\n\n\nTry again without -f: today’s timestamp normally makes the job not due. If your installation requires elevated privileges or a mail service, consult your instructor; package/permission behavior varies. The temporary configuration isolates the experiment from the real system jobs.\nFor an authorized system-level demonstration, adding 1 0 labtest /usr/bin/date &gt;&gt; /var/tmp/anacron-test.log to /etc/anacrontab with sudo vi, validating with sudo anacron -T, and executing sudo anacron -f -n -d labtest demonstrates the default timestamp path. Remove only the test line afterward. Do not force every system job or modify timestamps just to make production maintenance run.\nReferences: anacron(8), Cronie, anacrontab(5), Cronie, Cronie upstream.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#integrated-laboratory-exercises",
+    "href": "chapters/processes.html#integrated-laboratory-exercises",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.14 Integrated laboratory exercises",
+    "text": "11.14 Integrated laboratory exercises\n\n11.14.1 Task 1 — Discover the process hierarchy\nOpen two terminal tabs. In the first, display its PID and start a 300-second background job. Capture its PID. In the second, find Bash instances and identify the child and its parent using ps and pstree. Explain why multiple PIDs may match Bash.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\nTerminal 1:\necho \"$$\"\nsleep 300 &\nchild=$!\necho \"$child\"\njobs -l\nTerminal 2:\npgrep -a -x bash\nps -C bash -o pid,ppid,user,tty,cmd\nps -C sleep -o pid,ppid,stat,etime,time,cmd\npstree -p\nMatch the captured child PID and parent. In Terminal 1 clean up with kill \"$child\". Distinct PID values show separate executing instances.\n\n\n\n\n\n11.14.2 Task 2 — Observe states and signals\nStart sleep. Suspend it with Ctrl+Z, display the stopped job, continue it with bg, return it to the foreground, and interrupt it with Ctrl+C. Explain STAT and exit status.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\nIn the same interactive shell, enter sleep 300, press Ctrl+Z, then run:\njobs -l\nps -C sleep -o pid,stat,comm\nbg %1  # use the actual job number\njobs -l\nfg %1\n# Press Ctrl+C, then:\necho $?\nThe stopped task is T. The resumed sleep typically becomes S. SIGINT ordinarily terminates it and Bash reports 130.\n\n\n\n\n\n11.14.3 Task 3 — Change scheduling preference\nStart a process with nice +5, verify NI, set its NI to 15, and explain why returning to 0 can be denied.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\nnice -n 5 sleep 300 &\nchild=$!\nps -p \"$child\" -o pid,ni,comm\nrenice 15 -p \"$child\"\nps -p \"$child\" -o pid,ni,comm\nkill \"$child\"\nWith parent NI 0, the first nice is 5. The change to 15 lowers preference. Decreasing nice again would increase scheduling preference, normally requiring suitable permission or resource limits.\n\n\n\n\n\n11.14.4 Task 4 — System monitoring report\nCreate a script that displays the date, effective username, shell PID and PPID, visible process count, top five processes by lifetime CPU percentage, and root filesystem usage. Run in foreground and background, test its status, then schedule it every five minutes with logging.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\nSave as system-report.sh:\n#!/bin/bash\nset -o pipefail\nprintf '=== System report ===\\n'\ndate\nprintf 'User: %s\\nPID: %s\\nPPID: %s\\n' \"$(whoami)\" \"$$\" \"$PPID\"\nprintf 'Process count: %s\\n' \"$(ps -e --no-headers | wc -l)\"\nprintf 'Top five processes by lifetime CPU percentage:\\n'\nps -eo pid,comm,%cpu --sort=-%cpu | sed -n '1,6p'\nprintf 'Root filesystem:\\n'\ndf -h /\nThe header plus five process rows are shown; ps reports CPU percentages over lifetimes, not the same interval as top. The count is only for visible processes at the snapshot moment.\nbash system-report.sh\nbash system-report.sh &gt; report.log 2&gt;&1 &\nchild=$!\nwait \"$child\"\necho $?\nUse crontab -e, replacing the home path:\n*/5 * * * * /bin/bash /home/student/system-report.sh &gt;&gt; /home/student/report.log 2&gt;&1\nVerify logs, then remove the test schedule.\n\n\n\n\n\n11.14.5 Task 5 — Compare Cron and Anacron\nSchedule a backup at 09:00 each day in Cron. Express a daily periodic backup in Anacron with a 5-minute base delay. Explain a five-day shutdown, random delay and allowed windows.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\nUser crontab:\n0 9 * * * /bin/bash /home/student/backup.sh\nAnacrontab (typically system-level; only authorized paths):\n1 5 student-backup /bin/bash /home/student/backup.sh\nConventional Cron misses absent scheduled times. Anacron runs overdue work once when invoked and permitted; it does not recreate all five missed daily instances. With a 45-minute random limit, eligible execution may be delayed 5–50 minutes before other constraints. The Anacron command’s execution identity depends on who invokes it.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#knowledge-check",
+    "href": "chapters/processes.html#knowledge-check",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.15 Knowledge check",
+    "text": "11.15 Knowledge check\n\n Check your understanding\n \n Check answerNext questionRestart",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/processes.html#quick-reference-and-common-misconceptions",
+    "href": "chapters/processes.html#quick-reference-and-common-misconceptions",
+    "title": "11  Process Management and Task Scheduling",
+    "section": "11.16 Quick reference and common misconceptions",
+    "text": "11.16 Quick reference and common misconceptions\n\n\n\n\n\n\n\nClaim\nCorrect explanation\n\n\n\n\nA PPID communicates with the kernel.\nIt is an identifier; processes request kernel services through system calls.\n\n\nA child cannot exceed the parent’s memory size.\nEach address space may grow independently within limits.\n\n\nCopy-on-write means every page is immediately copied.\nPrivate pages can remain shared until a write requires a private copy.\n\n\nScheduler manages every aspect of processes.\nIt primarily chooses runnable tasks for CPU time.\n\n\nPID 1 is the first process in Bash.\nIt is typically the initial user-space process of the system/namespace.\n\n\nps lists only foreground processes.\nIts selection depends on user, terminal and options, not foreground state alone.\n\n\nTIME is elapsed age.\nTIME is CPU time; ETIME measures elapsed age.\n\n\nLow free RAM always means RAM is exhausted.\nLinux caches files; examine available memory and actual pressure.\n\n\nA high nice number means high CPU priority.\nThe opposite generally holds for normal scheduling.\n\n\nCtrl+Z kills a process.\nIt normally suspends the foreground group.\n\n\nkill always terminates.\nIt sends a specified signal.\n\n\nEvery background process is a daemon.\nDaemons provide services; background is a job-control relationship.\n\n\nenable is the same as start.\nBoot dependency configuration differs from current runtime state.\n\n\n127 means syntax error.\nIt normally means command not found.\n\n\nCron combines both restricted day fields with AND.\nConventional Cronie uses OR for these fields.\n\n\nAnacron resumes process memory after shutdown.\nIt stores job dates and reruns eligible commands.\n\n\nAnacron launches Cron hourly.\nIn the demonstrated Cronie setup, Cron invokes Anacron through 0anacron.\n\n\n\n\n11.16.1 References and manual-page study\nAs you experiment, consult man ps, man top, man 7 signal, man nice, man renice, man systemctl, man 5 crontab, man anacron and man 5 anacrontab. The official documentation linked throughout the chapter explains version-dependent options and limitations.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Process Management and Task Scheduling</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/editing.html",
+    "href": "chapters/editing.html",
+    "title": "12  Editing Files",
+    "section": "",
+    "text": "NotePlanned chapter\n\n\n\nThe vi editor. Full content is not yet drafted.",
+    "crumbs": [
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Editing Files</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bash-scripting.html",
+    "href": "chapters/bash-scripting.html",
+    "title": "13  Bash Scripting",
+    "section": "",
+    "text": "13.1 Bash Scripting Fundamentals\nUNDERSTAND · EXPLORE · THINK · PRACTICE\nThis chapter develops practical Bash skills through explanations, terminal examples, review questions and laboratory tasks.",
+    "crumbs": [
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Bash Scripting</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bash-scripting.html#bash-scripting-fundamentals",
+    "href": "chapters/bash-scripting.html#bash-scripting-fundamentals",
+    "title": "13  Bash Scripting",
+    "section": "",
+    "text": "13.1.1 Shells and scripts\nA terminal provides an interface for interacting with programs. A shell is a command interpreter. Bash is both a shell implementation and a scripting language. A script is a text file containing commands. Linux does not require a .sh extension.\nCreate hello.sh:\n#!/bin/bash\necho \"Hello, Linux!\"\nThe shebang selects the interpreter when the script is executed directly.\nbash hello.sh\nchmod +x hello.sh\n./hello.sh\n./ identifies a path in the current directory. A bare command name is normally resolved through shell functions, builtins and PATH. bash hello.sh requires a readable script, not an executable permission bit. Bash interprets scripts; a typical C program is compiled to native machine code first. Bytecode is an intermediate instruction representation, as used by Java virtual machines.\n\n\n13.1.2 Parent and child shells\nx=10\nbash\necho \"$x\"\nexit\nexport x\nbash\necho \"$x\"\nexit\nThe first child normally cannot see the unexported variable; the second inherits its exported value. Changes in the child do not propagate back. Use echo $$ to compare interactive shell PIDs. source script.sh executes commands in the current shell, so changes to variables and PATH persist there.\n\n\n13.1.3 Variables, quoting and input\nname=\"Linux Lab\"\necho \"$name\"\necho '$name'\nread -r -p \"Enter your name: \" student\nprintf 'Hello, %s\\n' \"$student\"\nAssignments have no spaces around =. Double quotes allow expansion while preventing word splitting and globbing; single quotes preserve literal text.\n\n\n13.1.4 Arithmetic and comparisons\nx=10\ny=3\necho $((x+y))\necho $((x/y))\n[ \"$x\" -gt \"$y\" ]\necho $?\nBash arithmetic is integer arithmetic. The division prints 3. A successful test returns status zero.\n\n\n\nNumeric test\nMeaning\n\n\n\n\n-eq, -ne\nEqual, not equal\n\n\n-lt, -le\nLess than, less than or equal\n\n\n-gt, -ge\nGreater than, greater than or equal\n\n\n=, !=\nString comparison in [ ]\n\n\n-z, -n\nEmpty, nonempty string\n\n\n\n[ \"05\" = \"5\" ] is false; [ \"05\" -eq \"5\" ] is true. In arithmetic expressions, leading zero indicates octal. echo $((5 == 5)) prints 1, whereas ((5 == 5)) returns status 0.\n\n\n13.1.5 Conditions\nread -r -p \"Enter an integer: \" n\nif [ \"$n\" -gt 0 ]; then\n    echo Positive\nelif [ \"$n\" -eq 0 ]; then\n    echo Zero\nelse\n    echo Negative\nfi\nUse && for AND, || for OR, and ! for negation. The example assumes valid integer input. Spaces around [ and ] are required.\n\n\n13.1.6 Loops\nfor ((i=2; i&lt;=100; i+=2)); do\n    echo \"$i\"\ndone\ni=1\nwhile [ \"$i\" -le 3 ]; do\n    echo \"$i\"\n    i=$((i+1))\ndone\nbreak exits a loop; continue skips to the next iteration.\n\n\n13.1.7 Case statements\nread -r -p \"Choose 1 or 2: \" choice\ncase \"$choice\" in\n    1) date ;;\n    2) pwd ;;\n    *) echo \"Invalid choice\" ;;\nesac\n\n\n\n\n\n\nWarningCommon mistakes\n\n\n\nDo not put spaces around = in assignments. Quote variable expansions and remember that a child shell cannot change its parent environment.\n\n\n\n\n13.1.8 Think — Review questions\n\nWhy is ./ used to run a script?\nWhat is the difference between bash script.sh and source script.sh?\nWhy does integer division discard the fractional part?\nWhen is case preferable to multiple elif branches?",
+    "crumbs": [
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Bash Scripting</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bash-scripting.html#bash-scripting-for-system-administration",
+    "href": "chapters/bash-scripting.html#bash-scripting-for-system-administration",
+    "title": "13  Bash Scripting",
+    "section": "13.2 Bash Scripting for System Administration",
+    "text": "13.2 Bash Scripting for System Administration\n\n13.2.1 Exit status\nEvery command returns an exit status. Zero indicates success; nonzero indicates another outcome, commonly failure. $? holds the most recent status.\nls /home\necho $?\nls /nonexistent-example\necho $?\nif tests command status, not printed output.\nif mkdir demo; then\n    echo \"Created\"\nelse\n    echo \"Creation failed\"\nfi\ncommand1 && command2 runs the second only on success; command1 || command2 runs it only on failure. exit 1 terminates a script with failure status.\n\n\n13.2.2 Command substitution\nx=date\ny=$(date)\necho \"$x\"\necho \"$y\"\ncount=$(wc -l &lt; /etc/passwd)\necho \"$count\"\n$(command) captures standard output and removes trailing newlines. $((expression)) evaluates arithmetic instead. The account count above counts local file records, not necessarily every account available through network services.\n\n\n13.2.3 Streams, redirection and pipelines\n\n\n\nSyntax\nMeaning\n\n\n\n\n&gt;\nRedirect stdout, overwrite\n\n\n&gt;&gt;\nAppend stdout\n\n\n&lt;\nRedirect stdin\n\n\n2&gt;\nRedirect stderr\n\n\n2&gt;&1\nDuplicate stdout destination for stderr\n\n\n\\|\nConnect stdout to next command’s stdin\n\n\n\nid dev1 &gt; /dev/null 2&gt;&1\nThis discards both output streams but preserves the command status. Redirections are processed left to right. Reversing them can leave stderr visible.\n\n\n13.2.4 File tests\n\n\n\nTest\nMeaning\n\n\n\n\n-e\nExists (follows symbolic links)\n\n\n-f\nRegular file\n\n\n-d\nDirectory\n\n\n-L\nSymbolic link\n\n\n-r, -w, -x\nReadable, writable, executable/searchable\n\n\n-s\nNonzero size\n\n\n\nread -r -p \"Enter a path: \" path\nif [ -L \"$path\" ]; then\n    echo \"Symbolic link\"\nelif [ -f \"$path\" ]; then\n    echo \"Regular file\"\nelif [ -d \"$path\" ]; then\n    echo \"Directory\"\nelse\n    echo \"Other or missing path\"\nfi\nCheck links first because other tests generally follow them.\n\n\n13.2.5 Users and groups\nid root\ngetent passwd root\ngetent group developers\ngetent queries configured system databases. id reports user identity and groups. useradd -m -G developers dev1 creates a home directory and sets supplementary group membership. usermod -aG developers dev1 adds an existing user without replacing other supplementary groups. Administrative changes require appropriate privileges; use a lab VM.\n\n\n13.2.6 Text processing with AWK\nCreate marks.txt:\nAhmad 90 CSE\nSara 95 BME\nOmar 75 CSE\nAli 60 IT\nAWK processes records (lines by default), splitting them into fields. Its basic form is awk 'pattern { action }' file.\nawk '{print $1}' marks.txt\nawk '{print $1, $2}' marks.txt\nawk 'NR==2 {print $0}' marks.txt\nawk '{print $NF}' marks.txt\nawk '$2&gt;=90 {print $1}' marks.txt\nawk -F: '{print $1,$3}' /etc/passwd\n\n\n\nSymbol\nMeaning\n\n\n\n\n$0\nEntire record\n\n\n$1, $2\nFirst and second fields\n\n\nNR\nRecord number\n\n\nNF\nNumber of fields\n\n\n$NF\nLast field\n\n\n-F\nInput field separator option\n\n\n\nSingle quotes prevent Bash from expanding AWK field references. BEGIN runs before reading input; END runs after processing input.\nawk 'BEGIN {print 5/2}'\nawk '{sum += $2} END {print sum}' marks.txt\nawk '{sum += $2} END {if (NR&gt;0) print sum/NR}' marks.txt\nExpected outputs: 2.5, 320, 80.\nx=10\ny=4\nawk -v a=\"$x\" -v b=\"$y\" 'BEGIN {printf \"%.2f\\n\", a/b}'\n-v passes shell values to AWK variables. %.2f formats a number to two decimal places. The result is 2.50.\nOther useful commands:\ncut -d: -f1 /etc/passwd\ngrep '^root:' /etc/passwd\nprintf '85%%\\n' | tr -d '%'\nwc -l &lt; /etc/passwd\n\n\n13.2.7 Storage and compression\n\n\n\nCommand\nPurpose\n\n\n\n\ndu -sh Documents\nAllocated space, human readable\n\n\ndu -sb Documents\nApparent directory tree size in bytes\n\n\nstat -c %s file\nApparent file size in bytes\n\n\ndf -P /\nUsage of filesystem containing /\n\n\n\ndf -P / | awk 'NR==2 {print $5}' | tr -d '%'\nFor example, 85% becomes 85, suitable for numeric comparison.\ntar -czf backup.tar.gz Documents\ntar -tzf backup.tar.gz\n-c creates an archive, -z uses gzip, -f specifies its name, and -t lists contents. Store the archive outside the source directory.\nFor this manual, compression ratio means compressed size divided by original apparent size. A ratio of 0.40 means the archive is 40% of the measured original size. Archive overhead can make the ratio greater than one.\n\n\n13.2.8 Symbolic links\nln -s \"$HOME/backup.tar.gz\" \"$HOME/latest-backup\"\nls -l \"$HOME/latest-backup\"\nA symbolic link stores a target path. Relative targets are resolved relative to the link’s directory. On modern Fedora, /lib may itself be a symbolic link; inspect it using ls -ld /lib and readlink -f /lib before archiving it.\n\n\n\n\n\n\nWarningCommon mistakes\n\n\n\nRead $? immediately after the command being tested. Use single quotes around AWK programs and do not compare a percentage string containing % as an integer.\n\n\n\n\n13.2.9 Think — Review questions\n\nWhat is the difference between stdout and exit status?\nWhy does the order of redirections matter?\nWhy is awk useful for decimal arithmetic?\nHow do du, df and stat differ?\nWhy should a backup script check whether tar succeeded?",
+    "crumbs": [
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Bash Scripting</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/bash-scripting.html#laboratory-exercises-and-solutions",
+    "href": "chapters/bash-scripting.html#laboratory-exercises-and-solutions",
+    "title": "13  Bash Scripting",
+    "section": "13.3 Laboratory Exercises and Solutions",
+    "text": "13.3 Laboratory Exercises and Solutions\nAttempt each task before expanding its solution. Run administrative examples only in a disposable lab VM.\n\n13.3.1 Task 1 — User Management\nCreate a group named developers if it does not exist. Create users dev1 through dev10, checking each account before creation. Add newly created users to the group, report existing accounts, and display group members.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\n#!/bin/bash\nif ! getent group developers &gt; /dev/null; then\n    groupadd developers || exit 1\nfi\nfor ((i=1; i&lt;=10; i++)); do\n    username=\"dev$i\"\n    if id \"$username\" &gt; /dev/null 2&gt;&1; then\n        echo \"$username already exists\"\n    else\n        useradd -m -G developers \"$username\" || exit 1\n    fi\ndone\necho \"Members of developers group:\"\ngroupmems -l -g developers\nSave as task1.sh and run sudo bash task1.sh. The loop generates ten names; id checks existence, and -G assigns supplementary membership. Existing accounts are deliberately not modified. On a fresh VM, the displayed members should include dev1 through dev10.\n\n\n\n\n\n13.3.2 Task 2 — Disk Usage Monitoring\nRetrieve the root filesystem usage percentage and store it in a variable. Print Warning: Low disk space if usage is at least 80%; otherwise print Disk space is sufficient.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\n#!/bin/bash\nset -o pipefail\nusage=$(df -P / | awk 'NR==2 {print $5}' | tr -d '%') || exit 1\nif [[ ! \"$usage\" =~ ^[0-9]+$ ]]; then\n    echo \"Cannot determine disk usage\" &gt;&2\n    exit 1\nfi\nif [ \"$usage\" -ge 80 ]; then\n    echo \"Warning: Low disk space\"\nelse\n    echo \"Disk space is sufficient\"\nfi\ndf -P / prints filesystem information. AWK selects the fifth field of the second line. tr removes the percent sign. For 85% the warning appears; for 65% the sufficient-space message appears. The extra validation prevents a failed command from being mistaken for sufficient space. pipefail makes a pipeline fail if any component fails.\n\n\n\n\n\n13.3.3 Task 3 — Automated Backup\nCheck whether Documents exists in the home directory. Create a compressed archive whose name contains the current date. Display original and compressed sizes in bytes and the compression ratio to two decimal places.\n\n\n\n\n\n\nTipModel solution\n\n\n\n\n\n#!/bin/bash\nset -o pipefail\ncd \"$HOME\" || exit 1\nif [ ! -d Documents ]; then\n    echo \"Directory does not exist\"\n    exit 1\nfi\ntoday=$(date +%F)\narchive=\"backup-$today.tar.gz\"\noriginal=$(du -sb Documents | awk '{print $1}') || exit 1\ntar -czf \"$archive\" Documents || exit 1\ncompressed=$(stat -c %s \"$archive\") || exit 1\nratio=$(awk -v o=\"$original\" -v c=\"$compressed\" 'BEGIN {if (o&lt;=0) exit 1; printf \"%.2f\", c/o}') || exit 1\necho \"Original size: $original bytes\"\necho \"Compressed size: $compressed bytes\"\necho \"Compression ratio: $ratio\"\nThe date uses YYYY-MM-DD. du measures the original apparent size, tar creates the archive, and stat measures the resulting file. AWK performs decimal division. Re-running on the same day replaces the previous archive.\nIllustrative output:\nOriginal size: 2000000 bytes\nCompressed size: 800000 bytes\nCompression ratio: 0.40\n\n\n\n\n\n13.3.4 Additional revision exercises\n\nPrint all even numbers from 1 to 100.\nCreate a group named students and 100 users in that group on a disposable VM.\nRead an integer mark, reject values outside 0–100, and display A (90+), B (80+), C (70+), D (60+) or F.\nAsk for a password with at most three attempts. Print success or access denied. Use a fictional password only; this is not a real authentication system.\nGenerate a report with hostname, current date, local account count and root filesystem usage.\n\n\n\n13.3.5 Exam checklist\n\nDistinguish command output from exit status.\nCapture command output and use it in a condition.\nExtract fields using AWK and remove unwanted characters.\nCheck file, directory, user and group existence.\nCalculate a decimal ratio and create a compressed archive.",
+    "crumbs": [
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Bash Scripting</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/revision.html",
+    "href": "chapters/revision.html",
+    "title": "14  Practical Exam Preparation",
+    "section": "",
+    "text": "NotePlanned chapter\n\n\n\nIntegrated laboratory scenarios. Full content is not yet drafted.",
+    "crumbs": [
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Practical Exam Preparation</span>"
+    ]
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "References",
+    "section": "",
+    "text": "GNU Bash Reference Manual\nGNU AWK User’s Guide\nGNU Coreutils Manual\nGNU Tar Manual\nLinux useradd manual\nLinux getent manual\nLinux groupmems manual",
+    "crumbs": [
+      "References"
+    ]
+  }
+]
