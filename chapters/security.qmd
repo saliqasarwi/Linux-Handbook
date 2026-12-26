@@ -1,0 +1,6 @@
+# Securing the System
+
+::: {.callout-note}
+## Planned chapter
+Ownership, permissions and special bits. Full content is not yet drafted.
+:::

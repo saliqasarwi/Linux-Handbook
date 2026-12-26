@@ -1,0 +1,51 @@
+# Managing Files
+
+[UNDERSTAND · EXPLORE · THINK · PRACTICE]{.eyebrow}
+
+## Understand
+
+A directory associates names with filesystem objects. An inode stores metadata; a hard link is another name for the same inode, whereas a symbolic link stores a pathname. A regular file and its hard link share content. A symbolic link can become dangling when its target disappears.
+
+## Explore in a sandbox
+
+```bash
+mkdir -p ~/handbook-lab/files
+cd ~/handbook-lab/files
+printf 'draft\n' > report.txt
+mkdir -p archive
+cp report.txt archive/copy.txt
+mv archive/copy.txt archive/final.txt
+ln report.txt report-hard
+ln -s report.txt report-soft
+ls -li
+stat report.txt
+file report.txt
+```
+
+`touch` creates a missing file or updates timestamps; `mkdir -p` creates missing parents. `cp -r` copies directory trees, `cp -p` attempts to preserve selected metadata, and `mv` renames or moves entries. Across filesystems, `mv` may copy and remove rather than simply rename. `rmdir` removes empty directories; `rm -r` removes trees. Inspect targets before deletion.
+
+## Think
+
+What happens to each link if `report.txt` is removed? Why can hard links not normally cross filesystems?
+
+## Practice
+
+Create a project directory, copy a report into a backup directory, create both link types and compare inode numbers.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+mkdir -p ~/handbook-lab/project ~/handbook-lab/backup
+cd ~/handbook-lab/project
+printf 'status: ready\n' > status.txt
+cp status.txt ../backup/
+ln status.txt status-hard
+ln -s status.txt status-soft
+ls -li
+```
+:::
+
+## References
+
+[GNU Coreutils](https://www.gnu.org/software/coreutils/manual/) · [inode(7)](https://man7.org/linux/man-pages/man7/inode.7.html)

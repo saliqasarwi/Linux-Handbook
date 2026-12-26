@@ -1,0 +1,6 @@
+# Managing Storage
+
+::: {.callout-note}
+## Planned chapter
+Disks, filesystems, mounting and LVM. Full content is not yet drafted.
+:::

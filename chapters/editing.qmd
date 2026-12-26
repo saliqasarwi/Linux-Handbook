@@ -1,0 +1,6 @@
+# Editing Files
+
+::: {.callout-note}
+## Planned chapter
+The vi editor. Full content is not yet drafted.
+:::

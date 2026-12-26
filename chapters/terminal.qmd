@@ -1,0 +1,67 @@
+# Working with the Terminal
+
+[UNDERSTAND · EXPLORE · THINK · PRACTICE]{.eyebrow}
+
+## Understand
+
+A shell maintains a current working directory, environment and command history. An absolute path starts at `/`; a relative path is interpreted from the current directory. `~` expands to a home directory in Bash.
+
+## Explore
+
+```bash
+pwd
+cd /etc
+cd -
+cd ~
+ls -la
+ls -lhS
+ls -lt
+ls -R ~/Documents
+```
+
+`ls -r` reverses the sort order; `ls -R` recursively lists directories. `-F` adds type indicators, `-i` shows inode numbers, `-s` reports allocated blocks and `-X` sorts by extension. `ll` is often an alias, not a portable command.
+
+| Command | Purpose |
+|---|---|
+| `man ls` | Read a manual page |
+| `ls --help` | Show command options |
+| `whatis ls` | Brief description |
+| `apropos directory` | Search manual descriptions |
+| `whoami`, `id` | Current identity |
+| `who`, `w`, `users` | Login session information |
+| `last` | Login history where supported |
+| `date`, `cal`, `bc` | Date, calendar and calculator (availability varies) |
+
+`su` changes user identity; `su -` requests a login-style environment. `sudo` executes a command under an authorized identity according to policy. Fedora commonly uses the wheel group for administrative access. Do not enable a root password just to run routine administrative commands.
+
+```bash
+history 10
+echo "$HISTFILE"
+echo "$PATH"
+```
+
+`history -c` clears the in-memory history list; it does not by itself guarantee removal of the persistent history file. `Ctrl+C` typically sends SIGINT, `Ctrl+Z` suspends a foreground job, and `Ctrl+D` signals end of input in typical terminal settings.
+
+## Common mistakes
+
+Paths and command options are case sensitive. `cd` changes the shell's directory; `ls /etc` lists a directory without entering it.
+
+## Practice
+
+From your home directory, visit `/var/log`, return to your previous directory and list hidden entries in long format. Find the manual description of `pwd`.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+cd ~
+cd /var/log
+cd -
+ls -la
+man pwd
+```
+:::
+
+## References
+
+[GNU Bash](https://www.gnu.org/software/bash/manual/) · [GNU Coreutils](https://www.gnu.org/software/coreutils/manual/)

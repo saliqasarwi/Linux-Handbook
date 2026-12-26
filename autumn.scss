@@ -1,0 +1,15 @@
+/*-- scss:defaults --*/
+$primary: #a34e30;
+$secondary: #68734d;
+$body-bg: #f8f3e9;
+$body-color: #49382d;
+$link-color: #984526;
+$headings-color: #49382d;
+$code-color: #984526;
+$border-color: #dfd2be;
+$sidebar-bg: #f0e8da;
+$sidebar-fg: #49382d;
+$sidebar-hl: #984526;
+$font-family-sans-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+/*-- scss:rules --*/
+.sidebar-title { font-weight: 700; letter-spacing: -.035em; }

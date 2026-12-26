@@ -1,0 +1,3 @@
+Student notes (Hamza Alshafei, Linux Lab Notes) used as a topic checklist only. Seek permission before publishing an acknowledgment naming the student or reproducing original material. Chapters 1–5 are new drafts; Bash is retained; other chapters are planned. Verify examples on Fedora and render with Quarto before publication. LVM and process priority are additional topics from the instructor’s course context.
+
+Version 3: Process Management and Task Scheduling chapter written from the instructor discussion, checked against the linked primary reference manuals. Seven chapters now have drafts; the other six remain planned. Simulated output is illustrative. Test administrative examples in an authorized Fedora VM.

@@ -1,0 +1,52 @@
+# Connecting Commands
+
+[UNDERSTAND · EXPLORE · THINK · PRACTICE]{.eyebrow}
+
+## Understand
+
+Processes conventionally use file descriptors 0 (stdin), 1 (stdout) and 2 (stderr). The shell sets up redirections before executing commands. A pipeline connects stdout of one command to stdin of the next.
+
+| Operator | Effect |
+|---|---|
+| `>` | Replace output file |
+| `>>` | Append output |
+| `<` | Read input from a file |
+| `2>` | Redirect errors |
+| `2>&1` | Duplicate current stdout onto stderr |
+| `|` | Connect commands |
+
+## Explore
+
+```bash
+mkdir -p ~/handbook-lab/streams
+cd ~/handbook-lab/streams
+seq 1 200 > numbers.txt
+head -n 80 numbers.txt | tail -n 21
+sort -n < numbers.txt > sorted.txt
+ls missing 2> errors.txt
+ls missing numbers.txt > combined.txt 2>&1
+```
+
+The pipeline displays lines 60 through 80 inclusive. The number of lines is `end - start + 1`. Redirection order matters: `> out 2>&1` differs from `2>&1 > out`. `/dev/null` discards writes.
+
+## Common mistakes
+
+`sort < file > file` truncates the input before sorting. Use a separate output file or an appropriate in-place option.
+
+## Practice
+
+Create numbers 1–300, save lines 101–150 to a separate file and verify its length.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+seq 1 300 > numbers.txt
+head -n 150 numbers.txt | tail -n 50 > selection.txt
+wc -l selection.txt
+```
+:::
+
+## References
+
+[GNU Bash redirections](https://www.gnu.org/software/bash/manual/html_node/Redirections.html)

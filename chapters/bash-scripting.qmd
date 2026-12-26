@@ -1,0 +1,440 @@
+# Bash Scripting
+
+[UNDERSTAND · EXPLORE · THINK · PRACTICE]{.eyebrow}
+
+This chapter develops practical Bash skills through explanations, terminal examples, review questions and laboratory tasks.
+
+## Bash Scripting Fundamentals
+
+### Shells and scripts
+
+A terminal provides an interface for interacting with programs. A shell is a command interpreter. Bash is both a shell implementation and a scripting language. A script is a text file containing commands. Linux does not require a `.sh` extension.
+
+Create `hello.sh`:
+
+```bash
+#!/bin/bash
+echo "Hello, Linux!"
+```
+
+The shebang selects the interpreter when the script is executed directly.
+
+```bash
+bash hello.sh
+chmod +x hello.sh
+./hello.sh
+```
+
+`./` identifies a path in the current directory. A bare command name is normally resolved through shell functions, builtins and PATH. `bash hello.sh` requires a readable script, not an executable permission bit. Bash interprets scripts; a typical C program is compiled to native machine code first. Bytecode is an intermediate instruction representation, as used by Java virtual machines.
+
+### Parent and child shells
+
+```bash
+x=10
+bash
+echo "$x"
+exit
+export x
+bash
+echo "$x"
+exit
+```
+
+The first child normally cannot see the unexported variable; the second inherits its exported value. Changes in the child do not propagate back. Use `echo $$` to compare interactive shell PIDs. `source script.sh` executes commands in the current shell, so changes to variables and PATH persist there.
+
+### Variables, quoting and input
+
+```bash
+name="Linux Lab"
+echo "$name"
+echo '$name'
+read -r -p "Enter your name: " student
+printf 'Hello, %s\n' "$student"
+```
+
+Assignments have no spaces around `=`. Double quotes allow expansion while preventing word splitting and globbing; single quotes preserve literal text.
+
+### Arithmetic and comparisons
+
+```bash
+x=10
+y=3
+echo $((x+y))
+echo $((x/y))
+[ "$x" -gt "$y" ]
+echo $?
+```
+
+Bash arithmetic is integer arithmetic. The division prints `3`. A successful test returns status zero.
+
+| Numeric test | Meaning |
+|---|---|
+| `-eq`, `-ne` | Equal, not equal |
+| `-lt`, `-le` | Less than, less than or equal |
+| `-gt`, `-ge` | Greater than, greater than or equal |
+| `=`, `!=` | String comparison in `[ ]` |
+| `-z`, `-n` | Empty, nonempty string |
+
+`[ "05" = "5" ]` is false; `[ "05" -eq "5" ]` is true. In arithmetic expressions, leading zero indicates octal. `echo $((5 == 5))` prints `1`, whereas `((5 == 5))` returns status `0`.
+
+### Conditions
+
+```bash
+read -r -p "Enter an integer: " n
+if [ "$n" -gt 0 ]; then
+    echo Positive
+elif [ "$n" -eq 0 ]; then
+    echo Zero
+else
+    echo Negative
+fi
+```
+
+Use `&&` for AND, `||` for OR, and `!` for negation. The example assumes valid integer input. Spaces around `[` and `]` are required.
+
+### Loops
+
+```bash
+for ((i=2; i<=100; i+=2)); do
+    echo "$i"
+done
+```
+
+```bash
+i=1
+while [ "$i" -le 3 ]; do
+    echo "$i"
+    i=$((i+1))
+done
+```
+
+`break` exits a loop; `continue` skips to the next iteration.
+
+### Case statements
+
+```bash
+read -r -p "Choose 1 or 2: " choice
+case "$choice" in
+    1) date ;;
+    2) pwd ;;
+    *) echo "Invalid choice" ;;
+esac
+```
+
+::: {.callout-warning}
+## Common mistakes
+
+Do not put spaces around `=` in assignments. Quote variable expansions and remember that a child shell cannot change its parent environment.
+:::
+
+### Think — Review questions
+
+1. Why is `./` used to run a script?
+2. What is the difference between `bash script.sh` and `source script.sh`?
+3. Why does integer division discard the fractional part?
+4. When is `case` preferable to multiple `elif` branches?
+
+## Bash Scripting for System Administration
+
+### Exit status
+
+Every command returns an exit status. Zero indicates success; nonzero indicates another outcome, commonly failure. `$?` holds the most recent status.
+
+```bash
+ls /home
+echo $?
+ls /nonexistent-example
+echo $?
+```
+
+`if` tests command status, not printed output.
+
+```bash
+if mkdir demo; then
+    echo "Created"
+else
+    echo "Creation failed"
+fi
+```
+
+`command1 && command2` runs the second only on success; `command1 || command2` runs it only on failure. `exit 1` terminates a script with failure status.
+
+### Command substitution
+
+```bash
+x=date
+y=$(date)
+echo "$x"
+echo "$y"
+count=$(wc -l < /etc/passwd)
+echo "$count"
+```
+
+`$(command)` captures standard output and removes trailing newlines. `$((expression))` evaluates arithmetic instead. The account count above counts local file records, not necessarily every account available through network services.
+
+### Streams, redirection and pipelines
+
+| Syntax | Meaning |
+|---|---|
+| `>` | Redirect stdout, overwrite |
+| `>>` | Append stdout |
+| `<` | Redirect stdin |
+| `2>` | Redirect stderr |
+| `2>&1` | Duplicate stdout destination for stderr |
+| `\|` | Connect stdout to next command's stdin |
+
+```bash
+id dev1 > /dev/null 2>&1
+```
+
+This discards both output streams but preserves the command status. Redirections are processed left to right. Reversing them can leave stderr visible.
+
+### File tests
+
+| Test | Meaning |
+|---|---|
+| `-e` | Exists (follows symbolic links) |
+| `-f` | Regular file |
+| `-d` | Directory |
+| `-L` | Symbolic link |
+| `-r`, `-w`, `-x` | Readable, writable, executable/searchable |
+| `-s` | Nonzero size |
+
+```bash
+read -r -p "Enter a path: " path
+if [ -L "$path" ]; then
+    echo "Symbolic link"
+elif [ -f "$path" ]; then
+    echo "Regular file"
+elif [ -d "$path" ]; then
+    echo "Directory"
+else
+    echo "Other or missing path"
+fi
+```
+
+Check links first because other tests generally follow them.
+
+### Users and groups
+
+```bash
+id root
+getent passwd root
+getent group developers
+```
+
+`getent` queries configured system databases. `id` reports user identity and groups. `useradd -m -G developers dev1` creates a home directory and sets supplementary group membership. `usermod -aG developers dev1` adds an existing user without replacing other supplementary groups. Administrative changes require appropriate privileges; use a lab VM.
+
+### Text processing with AWK
+
+Create `marks.txt`:
+
+```text
+Ahmad 90 CSE
+Sara 95 BME
+Omar 75 CSE
+Ali 60 IT
+```
+
+AWK processes records (lines by default), splitting them into fields. Its basic form is `awk 'pattern { action }' file`.
+
+```bash
+awk '{print $1}' marks.txt
+awk '{print $1, $2}' marks.txt
+awk 'NR==2 {print $0}' marks.txt
+awk '{print $NF}' marks.txt
+awk '$2>=90 {print $1}' marks.txt
+awk -F: '{print $1,$3}' /etc/passwd
+```
+
+| Symbol | Meaning |
+|---|---|
+| `$0` | Entire record |
+| `$1`, `$2` | First and second fields |
+| `NR` | Record number |
+| `NF` | Number of fields |
+| `$NF` | Last field |
+| `-F` | Input field separator option |
+
+Single quotes prevent Bash from expanding AWK field references. `BEGIN` runs before reading input; `END` runs after processing input.
+
+```bash
+awk 'BEGIN {print 5/2}'
+awk '{sum += $2} END {print sum}' marks.txt
+awk '{sum += $2} END {if (NR>0) print sum/NR}' marks.txt
+```
+
+Expected outputs: `2.5`, `320`, `80`.
+
+```bash
+x=10
+y=4
+awk -v a="$x" -v b="$y" 'BEGIN {printf "%.2f\n", a/b}'
+```
+
+`-v` passes shell values to AWK variables. `%.2f` formats a number to two decimal places. The result is `2.50`.
+
+Other useful commands:
+
+```bash
+cut -d: -f1 /etc/passwd
+grep '^root:' /etc/passwd
+printf '85%%\n' | tr -d '%'
+wc -l < /etc/passwd
+```
+
+### Storage and compression
+
+| Command | Purpose |
+|---|---|
+| `du -sh Documents` | Allocated space, human readable |
+| `du -sb Documents` | Apparent directory tree size in bytes |
+| `stat -c %s file` | Apparent file size in bytes |
+| `df -P /` | Usage of filesystem containing `/` |
+
+```bash
+df -P / | awk 'NR==2 {print $5}' | tr -d '%'
+```
+
+For example, `85%` becomes `85`, suitable for numeric comparison.
+
+```bash
+tar -czf backup.tar.gz Documents
+tar -tzf backup.tar.gz
+```
+
+`-c` creates an archive, `-z` uses gzip, `-f` specifies its name, and `-t` lists contents. Store the archive outside the source directory.
+
+For this manual, compression ratio means compressed size divided by original apparent size. A ratio of 0.40 means the archive is 40% of the measured original size. Archive overhead can make the ratio greater than one.
+
+### Symbolic links
+
+```bash
+ln -s "$HOME/backup.tar.gz" "$HOME/latest-backup"
+ls -l "$HOME/latest-backup"
+```
+
+A symbolic link stores a target path. Relative targets are resolved relative to the link's directory. On modern Fedora, `/lib` may itself be a symbolic link; inspect it using `ls -ld /lib` and `readlink -f /lib` before archiving it.
+
+::: {.callout-warning}
+## Common mistakes
+
+Read `$?` immediately after the command being tested. Use single quotes around AWK programs and do not compare a percentage string containing `%` as an integer.
+:::
+
+### Think — Review questions
+
+1. What is the difference between stdout and exit status?
+2. Why does the order of redirections matter?
+3. Why is `awk` useful for decimal arithmetic?
+4. How do `du`, `df` and `stat` differ?
+5. Why should a backup script check whether `tar` succeeded?
+
+## Laboratory Exercises and Solutions
+
+Attempt each task before expanding its solution. Run administrative examples only in a disposable lab VM.
+
+### Task 1 — User Management
+
+Create a group named `developers` if it does not exist. Create users `dev1` through `dev10`, checking each account before creation. Add newly created users to the group, report existing accounts, and display group members.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+#!/bin/bash
+if ! getent group developers > /dev/null; then
+    groupadd developers || exit 1
+fi
+for ((i=1; i<=10; i++)); do
+    username="dev$i"
+    if id "$username" > /dev/null 2>&1; then
+        echo "$username already exists"
+    else
+        useradd -m -G developers "$username" || exit 1
+    fi
+done
+echo "Members of developers group:"
+groupmems -l -g developers
+```
+
+Save as `task1.sh` and run `sudo bash task1.sh`. The loop generates ten names; `id` checks existence, and `-G` assigns supplementary membership. Existing accounts are deliberately not modified. On a fresh VM, the displayed members should include dev1 through dev10.
+:::
+
+### Task 2 — Disk Usage Monitoring
+
+Retrieve the root filesystem usage percentage and store it in a variable. Print `Warning: Low disk space` if usage is at least 80%; otherwise print `Disk space is sufficient`.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+#!/bin/bash
+set -o pipefail
+usage=$(df -P / | awk 'NR==2 {print $5}' | tr -d '%') || exit 1
+if [[ ! "$usage" =~ ^[0-9]+$ ]]; then
+    echo "Cannot determine disk usage" >&2
+    exit 1
+fi
+if [ "$usage" -ge 80 ]; then
+    echo "Warning: Low disk space"
+else
+    echo "Disk space is sufficient"
+fi
+```
+
+`df -P /` prints filesystem information. AWK selects the fifth field of the second line. `tr` removes the percent sign. For 85% the warning appears; for 65% the sufficient-space message appears. The extra validation prevents a failed command from being mistaken for sufficient space. `pipefail` makes a pipeline fail if any component fails.
+:::
+
+### Task 3 — Automated Backup
+
+Check whether `Documents` exists in the home directory. Create a compressed archive whose name contains the current date. Display original and compressed sizes in bytes and the compression ratio to two decimal places.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+#!/bin/bash
+set -o pipefail
+cd "$HOME" || exit 1
+if [ ! -d Documents ]; then
+    echo "Directory does not exist"
+    exit 1
+fi
+today=$(date +%F)
+archive="backup-$today.tar.gz"
+original=$(du -sb Documents | awk '{print $1}') || exit 1
+tar -czf "$archive" Documents || exit 1
+compressed=$(stat -c %s "$archive") || exit 1
+ratio=$(awk -v o="$original" -v c="$compressed" 'BEGIN {if (o<=0) exit 1; printf "%.2f", c/o}') || exit 1
+echo "Original size: $original bytes"
+echo "Compressed size: $compressed bytes"
+echo "Compression ratio: $ratio"
+```
+
+The date uses YYYY-MM-DD. `du` measures the original apparent size, `tar` creates the archive, and `stat` measures the resulting file. AWK performs decimal division. Re-running on the same day replaces the previous archive.
+
+Illustrative output:
+
+```text
+Original size: 2000000 bytes
+Compressed size: 800000 bytes
+Compression ratio: 0.40
+```
+:::
+
+### Additional revision exercises
+
+1. Print all even numbers from 1 to 100.
+2. Create a group named students and 100 users in that group on a disposable VM.
+3. Read an integer mark, reject values outside 0–100, and display A (90+), B (80+), C (70+), D (60+) or F.
+4. Ask for a password with at most three attempts. Print success or access denied. Use a fictional password only; this is not a real authentication system.
+5. Generate a report with hostname, current date, local account count and root filesystem usage.
+
+### Exam checklist
+
+- Distinguish command output from exit status.
+- Capture command output and use it in a condition.
+- Extract fields using AWK and remove unwanted characters.
+- Check file, directory, user and group existence.
+- Calculate a decimal ratio and create a compressed archive.

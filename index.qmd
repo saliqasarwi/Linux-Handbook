@@ -1,0 +1,204 @@
+---
+title: "The Linux Handbook"
+page-layout: full
+toc: false
+---
+
+::: {.handbook-hero}
+[THE PRACTICAL LINUX SERIES]{.eyebrow}
+
+## Learn Linux.\
+One command at a time. {.unnumbered .unlisted}
+
+An interactive learning companion for computer systems engineering students, from shell fundamentals to system administration.
+
+[Written by Sali Qasarwi]{.byline}
+
+[Start learning →](chapters/understanding-linux.qmd){.start-link}
+:::
+
+::: {.terminal-demo}
+::: {.terminal-bar}
+● ● ● [bash — terminal]{.terminal-label}
+:::
+```text
+$ whoami
+linux_learner
+$ echo "Understand. Practice. Automate."
+Understand. Practice. Automate.
+```
+:::
+
+## Learning path {.unnumbered}
+
+::: {.path-entry}
+[01]{.chapter-number}
+
+::: {.path-description}
+[DRAFT AVAILABLE]{.eyebrow}
+
+### [Understanding Linux](chapters/understanding-linux.qmd) {.unnumbered .unlisted}
+
+Architecture, virtualization and the filesystem.
+:::
+:::
+
+::: {.path-entry}
+[02]{.chapter-number}
+
+::: {.path-description}
+[DRAFT AVAILABLE]{.eyebrow}
+
+### [Working with the Terminal](chapters/terminal.qmd) {.unnumbered .unlisted}
+
+Sessions, help, navigation and shell history.
+:::
+:::
+
+::: {.path-entry}
+[03]{.chapter-number}
+
+::: {.path-description}
+[DRAFT AVAILABLE]{.eyebrow}
+
+### [Managing Files](chapters/files.qmd) {.unnumbered .unlisted}
+
+File operations, metadata, inodes and links.
+:::
+:::
+
+::: {.path-entry}
+[04]{.chapter-number}
+
+::: {.path-description}
+[DRAFT AVAILABLE]{.eyebrow}
+
+### [Processing Text](chapters/text.qmd) {.unnumbered .unlisted}
+
+Viewing, searching, sorting and finding files.
+:::
+:::
+
+::: {.path-entry}
+[05]{.chapter-number}
+
+::: {.path-description}
+[DRAFT AVAILABLE]{.eyebrow}
+
+### [Connecting Commands](chapters/streams.qmd) {.unnumbered .unlisted}
+
+Standard streams, redirection and pipelines.
+:::
+:::
+
+::: {.path-entry}
+[06]{.chapter-number}
+
+::: {.path-description}
+[PLANNED]{.eyebrow}
+
+### [Managing Identities](chapters/identities.qmd) {.unnumbered .unlisted}
+
+Users, groups and account management.
+:::
+:::
+
+::: {.path-entry}
+[07]{.chapter-number}
+
+::: {.path-description}
+[PLANNED]{.eyebrow}
+
+### [Securing the System](chapters/security.qmd) {.unnumbered .unlisted}
+
+Ownership, permissions and special bits.
+:::
+:::
+
+::: {.path-entry}
+[08]{.chapter-number}
+
+::: {.path-description}
+[PLANNED]{.eyebrow}
+
+### [Managing Storage](chapters/storage.qmd) {.unnumbered .unlisted}
+
+Disks, filesystems, mounting and LVM.
+:::
+:::
+
+::: {.path-entry}
+[09]{.chapter-number}
+
+::: {.path-description}
+[PLANNED]{.eyebrow}
+
+### [Backup and Recovery](chapters/backup.qmd) {.unnumbered .unlisted}
+
+Archiving and compression.
+:::
+:::
+
+::: {.path-entry}
+[10]{.chapter-number}
+
+::: {.path-description}
+[DRAFT AVAILABLE]{.eyebrow}
+
+### [Process Management and Task Scheduling](chapters/processes.qmd) {.unnumbered .unlisted}
+
+Process creation, memory, monitoring, job control, signals, priority, systemd, Cron and Anacron. Includes interactive simulations and laboratory exercises.
+:::
+:::
+
+::: {.path-entry}
+[11]{.chapter-number}
+
+::: {.path-description}
+[PLANNED]{.eyebrow}
+
+### [Editing Files](chapters/editing.qmd) {.unnumbered .unlisted}
+
+The vi editor.
+:::
+:::
+
+::: {.path-entry}
+[12]{.chapter-number}
+
+::: {.path-description}
+[DRAFT AVAILABLE]{.eyebrow}
+
+### [Bash Scripting](chapters/bash-scripting.qmd) {.unnumbered .unlisted}
+
+Shell programming and automation.
+:::
+:::
+
+::: {.path-entry}
+[13]{.chapter-number}
+
+::: {.path-description}
+[PLANNED]{.eyebrow}
+
+### [Practical Exam Preparation](chapters/revision.qmd) {.unnumbered .unlisted}
+
+Integrated laboratory scenarios.
+:::
+:::
+
+## How to learn {.unnumbered}
+
+::: {.learning-method}
+**01 / Understand** — Learn the concept and why it matters.
+
+**02 / Explore** — Run examples and predict their output.
+
+**03 / Common mistakes** — Identify errors and learn how to avoid them.
+
+**04 / Think** — Test your understanding with review questions.
+
+**05 / Practice** — Solve the tasks before revealing the answers.
+:::
+
+Use a disposable virtual machine for administrative exercises. [Official references](references.qmd).

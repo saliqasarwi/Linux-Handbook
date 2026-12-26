@@ -1,0 +1,3069 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 10 | The Linux Handbook</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1.5rem}body{margin:0;background:#f8f3ea;color:#49382d;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.72}a{color:#984526;text-decoration-thickness:1px;text-underline-offset:3px}header.bookbar{padding:1.1rem clamp(1rem,4vw,3.2rem);background:#4a342a;color:#fff8ed;display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:4px solid #a34e30}.bookbar strong{font-family:Georgia,serif;font-size:1.25rem}.bookbar span{color:#e5d5c3;font-size:.85rem}.preview-layout{max-width:1380px;margin:auto;display:grid;grid-template-columns:minmax(220px,270px) minmax(0,850px);gap:clamp(1.5rem,4vw,4rem);justify-content:center;align-items:start;padding:2rem clamp(1rem,3vw,3rem) 5rem}.preview-side{position:sticky;top:1.3rem;max-height:calc(100vh - 2.6rem);overflow:auto;padding:0 .9rem 1rem 0;border-right:1px solid #dfd2be;font-size:.88rem;line-height:1.45}.preview-side h2{font-size:1.05rem;margin:0 0 .7rem}.preview-side ul{list-style:none;padding-left:.7rem;margin:.35rem 0}.preview-side>ul{padding-left:0}.preview-side li{margin:.36rem 0}.preview-side a{text-decoration:none;color:#725c4b}.preview-side a:hover{text-decoration:underline;color:#984526}main{min-width:0;max-width:100%;overflow-wrap:anywhere}main header{border-bottom:1px solid #dfd2be;margin-bottom:2rem;padding:1rem 0 1.4rem}main header .eyebrow{letter-spacing:.14em}h1,h2,h3{line-height:1.23}h1{font:700 clamp(2rem,4.8vw,3.55rem)/1.1 Georgia,serif;letter-spacing:-.035em;margin:.5rem 0 .8rem}h2{font:700 clamp(1.55rem,3vw,2.1rem)/1.2 Georgia,serif;margin:2.5rem 0 .9rem;border-bottom:1px solid #dfd2be;padding-bottom:.55rem}h3{font-size:1.15rem;margin:1.7rem 0 .45rem}p{margin:.7rem 0 1rem}li{margin:.35rem 0}pre{overflow-x:auto;background:#f0e7db;border:1px solid #dfd2be;padding:1rem;border-radius:8px;font-size:.88rem;line-height:1.55}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:normal}p code,li code,td code{background:#eee4d6;padding:.1rem .25rem;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;margin:1rem 0;line-height:1.5;font-size:.92rem}th,td{text-align:left;padding:.65rem .7rem;border:1px solid #dfd2be;vertical-align:top}th{background:#eee1cf}td{background:#fffcf6}.preview-callout{background:#fffaf2;border:1px solid #d8c6b2;border-left:4px solid #78835b;padding:1rem 1.15rem;border-radius:7px;margin:1.2rem 0}.callout-warning{border-left-color:#a34e30}.callout-important{border-left-color:#b47c32}.callout-title{display:block;margin-bottom:.4rem}.preview-callout p:last-child{margin-bottom:0}summary{font-weight:700;cursor:pointer;color:#875034}summary:focus-visible{outline:2px solid #a34e30}.preview-note{font-size:.86rem;color:#725c4b;margin:.5rem 0}.pm-widget pre{max-width:100%}.pm-table-scroll table{margin:0}.preview-side::-webkit-scrollbar{width:6px}.preview-side::-webkit-scrollbar-thumb{background:#d5c4ae;border-radius:3px}
+@media(max-width:760px){.preview-layout{display:block;padding:1rem 1rem 3rem}.preview-side{position:static;max-height:240px;border:1px solid #dfd2be;border-radius:8px;padding:.8rem;margin-bottom:1.5rem}main header{padding-top:0}main>table{display:block;overflow-x:auto}.bookbar span{display:none}}
+:root { --rust:#a34e30; --ink:#49382d; --line:#dfd2be; }
+.handbook-hero { padding: 2.5rem 0 1.5rem; max-width: 780px; }
+.eyebrow { color: #984526; font-size:.72rem; font-weight:700; letter-spacing:.12em; }
+.handbook-hero h2 { font-family: Georgia, serif; font-size:clamp(2.4rem,5vw,4.5rem); line-height:1.04; letter-spacing:-.045em; border:0; margin:.8rem 0 1.2rem; }
+.handbook-hero p { max-width: 620px; font-size:1.12rem; }
+.byline { font-size:.9rem; color:#796657; }
+.start-link { display:inline-block; background:var(--rust); color:#fff8ed; padding:.65rem 1.1rem; border-radius:4px; text-decoration:none; font-weight:600; }
+.start-link:hover { color:white; background:#80391f; }
+.terminal-demo { background:#302a25; color:#f5e6d3; border-radius:10px; overflow:hidden; max-width:780px; margin:0 0 2.5rem; }
+.terminal-bar { background:#443930; color:#d6a351; padding:.6rem 1rem; font-size:.85rem; }
+.terminal-label { color:#e4d5c4; margin-left:1rem; }
+.terminal-demo pre, .terminal-demo pre code { background:transparent!important; color:#f5e6d3!important; border:0; margin:0; }
+.terminal-demo pre { padding:1.1rem; }
+.path-entry { display:grid; grid-template-columns: 4rem 1fr; gap:1rem; border-block:1px solid var(--line); padding:1.5rem 0; max-width:780px; }
+.chapter-number { font: 3rem Georgia,serif; color:var(--rust); }
+.path-description h3 { margin:.35rem 0; font-size:1.5rem; }
+.path-description h3 a { color:var(--ink); text-decoration:none; }
+.learning-method { border-left:3px solid #8d9869; padding:.5rem 1.2rem; max-width:780px; }
+main h2 { border-bottom-color:var(--line); }
+main pre { border-radius:6px; }
+.sidebar nav[role=doc-toc] ul>li>a.active { color:var(--rust); border-left-color:var(--rust); }
+@media(max-width:600px) { .handbook-hero { padding-top:1rem; } .path-entry { grid-template-columns:3rem 1fr; gap:.6rem; } .chapter-number { font-size:2.2rem; } }
+
+/* Process-management learning activities */
+.pm-widget,.pm-diagram { border:1px solid #dfd2be; border-radius:12px; padding:1.15rem; margin:1.5rem 0; background:#fffaf2; color:#49382d; box-sizing:border-box; }
+.pm-widget h3 { margin:0 0 .6rem; border:0; font-size:1.18rem; color:#49382d; font-weight:700; }
+.pm-widget p { margin:.4rem 0 .8rem; }
+.pm-controls { display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0; align-items:end; }
+.pm-widget button { background:#a34e30; color:#fff8ed; border:1px solid #934526; padding:.55rem .8rem; font:inherit; font-size:.87rem; border-radius:6px; cursor:pointer; line-height:1.35; }
+.pm-widget button:hover:not(:disabled) { background:#79391f; }
+.pm-widget button:disabled { opacity:.48; cursor:not-allowed; }
+.pm-widget button[aria-pressed=true] { outline:3px solid #d6a351; }
+.pm-widget :focus-visible { outline:3px solid #b67831; outline-offset:2px; }
+.pm-widget label { font-size:.86rem; display:flex; flex-direction:column; gap:.25rem; font-weight:600; flex:1 1 8rem; min-width:0; }
+.pm-widget input:not([type=radio]),.pm-widget select { background:#fffdf9; color:#49382d; border:1px solid #bba995; border-radius:5px; min-width:0; width:100%; padding:.45rem .5rem; font:inherit; box-sizing:border-box; }
+.pm-widget input[type=range] { accent-color:#a34e30; padding:0; }
+.pm-result { display:block; padding:.8rem; margin-top:.9rem; border-left:4px solid #78835b; background:#eeeede; color:#3b432b; font-size:.9rem; line-height:1.5; overflow-wrap:anywhere; }
+.pm-terminal, pre.pm-terminal { background:#302a25!important; color:#f5e6d3!important; border:0; border-radius:7px; padding:.9rem; font: .87rem/1.5 ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; margin:.7rem 0; }
+.pm-muted { color:#736457; font-size:.82rem; margin:.6rem 0 0; }
+.pm-flow,.pm-pair,.pm-timeline,.pm-cow-row,.pm-cow-ram { display:flex; gap:.75rem; align-items:stretch; }
+.pm-pair > div,.pm-flow > span { flex:1; min-width:0; background:#f3e8d8; border:1px solid #e0d1bd; border-radius:7px; padding:.75rem; text-align:center; overflow-wrap:anywhere; }
+.pm-pair strong { display:block; font-size:1.18rem; }
+.pm-pair small { display:block; color:#6f6053; }
+.pm-down { text-align:center; color:#985235; font-weight:700; padding:.35rem 0; }
+.pm-band { background:#603c2e; color:#fff8ed; padding:.65rem; text-align:center; border-radius:7px; overflow-wrap:anywhere; font-size:.9rem; }
+.pm-band.pm-light { background:#ede2d2; color:#49382d; border:1px solid #dfd2be; }
+.pm-diagram .pm-band + .pm-pair,.pm-diagram .pm-pair + .pm-band { margin-top:.65rem; }
+.pm-timeline { gap:3px; padding-top:1rem; }
+.pm-timeline span { flex:1; padding:.55rem 0; text-align:center; color:white; border-radius:4px; background:#a34e30; }
+.pm-timeline span:nth-child(3n+2){background:#6b754f}.pm-timeline span:nth-child(3n){background:#9b641d}
+.pm-tree { text-align:center; }
+.pm-tree-branches { display:flex; align-items:flex-start; justify-content:center; flex-wrap:wrap; gap:.6rem; margin-top:1.1rem; border-top:1px solid #cbb79f; padding-top:1rem; }
+.pm-tree-child { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.4rem; margin:.65rem 0 0; border-left:2px solid #d6a351; padding-left:.5rem; }
+.pm-cow-col { flex:1; min-width:0; display:flex; flex-direction:column; gap:.35rem; padding:.6rem; background:#f3e8d8; border-radius:8px; }
+.pm-page { display:inline-block; background:#e6e9d8; border:1px solid #9ca583; padding:.5rem; border-radius:6px; font: .84rem ui-monospace,monospace; text-align:center; color:#37412b; }
+.pm-page.copied { background:#f7dfb3; border-color:#b87c2a; }.pm-page.free { background:transparent; border-style:dashed; border-color:#cbb79f; color:#74665b; }
+.pm-cow-caption { font-size:.9rem; font-weight:600;text-align:center;margin:.6rem 0; }.pm-cow-ram { gap:.4rem; }.pm-cow-ram span {flex:1;min-width:0}
+.pm-table-scroll { overflow-x:auto; }.pm-table-scroll table { white-space:nowrap; font-size:.8rem; }
+.pm-table-scroll td,.pm-table-scroll th { padding:.5rem; border-bottom:1px solid #e4d4c0; }
+.pm-table-scroll th { background:#f3e8d8; text-align:left; }
+.pm-meter-label {display:flex;justify-content:space-between;font-size:.85rem;gap:.5rem;margin:.7rem 0 .25rem;font-weight:600;}
+.pm-meter { height:16px; background:#e6ddce; border-radius:4px; overflow:hidden; }.pm-meter span{display:block;background:#a34e30;height:100%;min-width:0;transition:width .2s ease;}
+.pm-meter [data-bar=res],.pm-meter [data-bar=b]{background:#78835b}.pm-meter [data-bar=shr]{background:#d6a351}
+.pm-args{display:flex;flex-wrap:wrap;gap:.4rem;}
+.pm-state{display:flex;gap:.65rem;align-items:center; flex-wrap:wrap;}.pm-state-tag{background:#e4e9d5;padding:.6rem;font-weight:700;border-radius:6px;}.pm-state-tag[data-state=stopped]{background:#f7dfb3}.pm-state-tag[data-state=end]{background:#f5d9ce}
+.pm-cron-inputs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;margin:.6rem 0;}
+.pm-quiz-prompt{font-weight:700}.pm-widget label.pm-option{flex-direction:row;align-items:center;gap:.6rem;padding:.65rem;margin:.4rem 0;border:1px solid #dfd2be;border-radius:7px;cursor:pointer;}
+.pm-widget input[type=radio]{accent-color:#a34e30;flex:none}
+@media(max-width:520px){.pm-widget,.pm-diagram{padding:.8rem}.pm-cron-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.pm-pair{gap:.4rem}.pm-tree-branches{gap:.4rem}}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style></head><body><header class="bookbar"><strong>The Linux Handbook</strong><span>A Practical Guide to Linux and System Administration</span></header><div class="preview-layout"><nav class="preview-side" aria-label="Table of contents"><h2>In this chapter</h2><ul>
+<li><a href="#learning-objectives" id="toc-learning-objectives">Learning
+objectives</a></li>
+<li><a href="#from-program-to-process"
+id="toc-from-program-to-process">From program to process</a></li>
+<li><a href="#process-creation-and-memory"
+id="toc-process-creation-and-memory">Process creation and
+memory</a></li>
+<li><a href="#process-states-and-the-lifecycle"
+id="toc-process-states-and-the-lifecycle">Process states and the
+lifecycle</a></li>
+<li><a href="#inspecting-processes-with-ps"
+id="toc-inspecting-processes-with-ps">Inspecting processes with
+ps</a></li>
+<li><a href="#finding-processes-and-understanding-trees"
+id="toc-finding-processes-and-understanding-trees">Finding processes and
+understanding trees</a></li>
+<li><a href="#real-time-monitoring-with-top-and-htop"
+id="toc-real-time-monitoring-with-top-and-htop">Real-time monitoring
+with top and htop</a></li>
+<li><a href="#shell-parameters-exit-status-and-job-control"
+id="toc-shell-parameters-exit-status-and-job-control">Shell parameters,
+exit status and job control</a></li>
+<li><a href="#process-signals-and-safe-termination"
+id="toc-process-signals-and-safe-termination">Process signals and safe
+termination</a></li>
+<li><a href="#cpu-scheduling-priority-nice-and-renice"
+id="toc-cpu-scheduling-priority-nice-and-renice">CPU scheduling
+priority: nice and renice</a></li>
+<li><a href="#daemons-and-systemd-services"
+id="toc-daemons-and-systemd-services">Daemons and systemd
+services</a></li>
+<li><a href="#periodic-scheduling-with-cron"
+id="toc-periodic-scheduling-with-cron">Periodic scheduling with
+Cron</a></li>
+<li><a href="#anacron-overdue-periodic-tasks"
+id="toc-anacron-overdue-periodic-tasks">Anacron: overdue periodic
+tasks</a></li>
+<li><a href="#integrated-laboratory-exercises"
+id="toc-integrated-laboratory-exercises">Integrated laboratory
+exercises</a></li>
+<li><a href="#knowledge-check" id="toc-knowledge-check">Knowledge
+check</a></li>
+<li><a href="#quick-reference-and-common-misconceptions"
+id="toc-quick-reference-and-common-misconceptions">Quick reference and
+common misconceptions</a></li>
+</ul></nav><main><header><div class="eyebrow">CHAPTER 10 · SYSTEM ADMINISTRATION</div><h1>Process Management and Task Scheduling</h1><div class="preview-note">Sali Qasarwi · Interactive standalone chapter</div></header><p>This
+chapter follows a process from its creation to termination, then applies
+the same concepts to services and scheduled tasks. It is written for the
+Fedora Linux laboratory and assumes familiarity with basic terminal
+commands.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this chapter, you should be able to:</p>
+<ul>
+<li>Distinguish programs, scripts, processes, threads, shells and
+jobs.</li>
+<li>Explain PID, PPID, process creation, system calls, virtual memory
+and copy-on-write.</li>
+<li>Interpret process states, process trees, CPU time, memory usage and
+scheduling priority.</li>
+<li>Inspect processes with <code>ps</code>, <code>top</code>,
+<code>htop</code>, <code>pgrep</code>, <code>pidof</code> and
+<code>pstree</code>.</li>
+<li>Control foreground and background jobs and send signals safely.</li>
+<li>Adjust niceness, manage services through systemd, and explain
+service-enable symbolic links.</li>
+<li>Schedule tasks using Cron and Anacron, including missed-job
+behavior, timestamp files, configuration and diagnostic commands.</li>
+<li>Combine these skills into a reproducible monitoring and scheduling
+exercise.</li>
+</ul>
+<div class="preview-callout callout-warning"><strong class="callout-title">Laboratory safety</strong>
+<p>Practice on your own Fedora VM. Do not terminate unfamiliar
+processes, edit production service files, or launch unbounded
+output-producing commands. In examples, capture the PID of a process
+that <strong>you</strong> started. Administrative commands require
+authorization. PIDs, dates and sample measurements in this chapter are
+illustrative; your VM will produce different values. Interactive
+activities are browser simulations, not a real Linux shell.</p>
+</div>
+<h2 id="from-program-to-process">From program to process</h2>
+<h3 id="programs-scripts-processes-and-threads">Programs, scripts,
+processes and threads</h3>
+<p>A <strong>program</strong> is a set of instructions, typically stored
+as an executable file or source code. A <strong>script</strong> contains
+instructions intended for an interpreter, such as Bash. A
+<strong>process</strong> is an executing instance of a program
+(including an instance waiting for input, sleeping, or stopped). It has
+a system-managed execution context and resources. One executable can be
+used by many processes at once.</p>
+<p>A <strong>thread</strong> is a schedulable execution context within a
+process. Threads of the same process share much of its memory and
+resources, but have their own stack and register state. Linux schedules
+tasks, including individual threads. A multithreaded browser may also
+create multiple separate processes; several Firefox PIDs are not
+necessarily just threads.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Program</td>
+<td><code>/usr/bin/sleep</code></td>
+<td>Executable stored on disk</td>
+</tr>
+<tr class="even">
+<td>Script</td>
+<td><code>monitor.sh</code></td>
+<td>Source instructions for Bash</td>
+</tr>
+<tr class="odd">
+<td>Process</td>
+<td><code>sleep 300</code>, PID 4301</td>
+<td>An executing instance</td>
+</tr>
+<tr class="even">
+<td>Thread</td>
+<td>Worker in a browser process</td>
+<td>Execution context sharing process resources</td>
+</tr>
+<tr class="odd">
+<td>Job</td>
+<td><code>sleep 300 &amp;</code>, job 1</td>
+<td>A command or pipeline managed by one shell</td>
+</tr>
+</tbody>
+</table>
+<p>Start three instances of the same executable:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300 <span class="kw">&amp;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300 <span class="kw">&amp;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300 <span class="kw">&amp;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">jobs</span> <span class="at">-l</span></span></code></pre></div>
+<p>Each instance has a separate PID. GNU <code>sleep</code> pauses for
+the requested duration, then exits; it normally waits with very little
+CPU use.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Example</th>
+<th>Duration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sleep 300</code></td>
+<td>300 seconds = 5 minutes</td>
+</tr>
+<tr class="even">
+<td><code>sleep 5s</code></td>
+<td>5 seconds</td>
+</tr>
+<tr class="odd">
+<td><code>sleep 5m</code></td>
+<td>5 minutes</td>
+</tr>
+<tr class="even">
+<td><code>sleep 5h</code></td>
+<td>5 hours</td>
+</tr>
+<tr class="odd">
+<td><code>sleep 5d</code></td>
+<td>5 days</td>
+</tr>
+<tr class="even">
+<td><code>sleep 0.5</code></td>
+<td>Half a second</td>
+</tr>
+<tr class="odd">
+<td><code>sleep 1m 30s</code></td>
+<td>90 seconds in GNU sleep</td>
+</tr>
+</tbody>
+</table>
+<p>Stop only the jobs you created when finished using the job numbers
+displayed by <code>jobs</code>, for example <code>kill %1</code>. Do not
+use a global name-based kill command to clean up a shared system.</p>
+<h3 id="what-the-operating-system-keeps-track-of">What the operating
+system keeps track of</h3>
+<p>An operating-system textbook describes process metadata as a
+<strong>Process Control Block (PCB)</strong>. Linux represents tasks
+with kernel data structures, notably <code>task_struct</code>, plus
+associated structures.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Information</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PID and PPID</td>
+<td>Identify tasks and parent relationships</td>
+</tr>
+<tr class="even">
+<td>Execution state</td>
+<td>Runnable, sleeping, stopped, etc.</td>
+</tr>
+<tr class="odd">
+<td>CPU context</td>
+<td>Registers, instruction pointer and stack information</td>
+</tr>
+<tr class="even">
+<td>Scheduling data</td>
+<td>Scheduling policy, priority and accounting</td>
+</tr>
+<tr class="odd">
+<td>Virtual address space</td>
+<td>Memory mappings, page tables and address-space protection</td>
+</tr>
+<tr class="even">
+<td>Credentials</td>
+<td>Real/effective UID and GID, groups and capabilities</td>
+</tr>
+<tr class="odd">
+<td>Resources</td>
+<td>Open file descriptors, working directory, other associations</td>
+</tr>
+</tbody>
+</table>
+<p>A process owner is determined by its credentials, not necessarily the
+person who originally launched the parent program. The effective UID
+matters for many access checks.</p>
+<h3 id="the-kernel-and-system-calls">The kernel and system calls</h3>
+<p>The kernel is the privileged core of Linux, not an ordinary
+user-space process. A shell is a user-space program. Every user-space
+process can request kernel services through system calls; a PPID is
+merely an identifier, not a gateway to the kernel.</p>
+<p><code>read()</code>, <code>write()</code> and <code>open()</code> (or
+<code>openat()</code>) request I/O services. <code>fork()</code> creates
+a child, <code>execve()</code> replaces the current executable image,
+and the wait family retrieves child status. A C library call such as
+<code>exit()</code> performs library cleanup and invokes kernel
+termination mechanisms.</p>
+<div class="pm-diagram">
+  <div class="pm-flow"><span>Bash</span><span>Firefox</span><span>Python</span></div>
+  <div class="pm-down">↓ System calls ↓</div>
+  <div class="pm-band">Linux kernel — memory, processes, devices, files</div>
+  <div class="pm-down">↓</div><div class="pm-band pm-light">CPU · RAM · Storage · Devices</div>
+</div>
+<h3 id="pid-ppid-and-the-process-hierarchy">PID, PPID and the process
+hierarchy</h3>
+<p>A <strong>PID</strong> is an identifier within a PID namespace; it
+can be reused after a process exits. A <strong>PPID</strong> is the
+identifier of the current parent. It can change if the original parent
+dies.</p>
+<p>During boot, the kernel starts the initial user-space process,
+normally <code>systemd</code> on Fedora (PID 1). PID 2 is often
+<code>kthreadd</code> on a normal Linux host; it creates many kernel
+threads. A PPID of 0 in the process list does not mean the entire kernel
+is a normal process with PID 0. Names such as <code>kworker</code> refer
+to worker threads that perform kernel work. Containers or PID namespaces
+may show a different process at PID 1.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> 1 <span class="at">-o</span> pid,ppid,comm</span></code></pre></div>
+<p>Illustrative output:</p>
+<pre class="text"><code>    PID    PPID COMMAND
+      1       0 systemd</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ps</code></td>
+<td>Process status snapshot</td>
+</tr>
+<tr class="even">
+<td><code>-p 1</code></td>
+<td>Select PID 1</td>
+</tr>
+<tr class="odd">
+<td><code>-o</code></td>
+<td>Specify output fields</td>
+</tr>
+<tr class="even">
+<td><code>pid,ppid,comm</code></td>
+<td>Show identifiers and executable/command name</td>
+</tr>
+</tbody>
+</table>
+<p><code>comm</code> shows the task name (e.g. <code>sleep</code>);
+<code>cmd</code> or <code>args</code> shows command line arguments if
+available (e.g. <code>sleep 300</code>). To display these fields for all
+visible processes, use <code>ps -e -o pid,ppid,comm</code>. Do not run
+<code>init</code> to inspect PID 1: it may request a change in system
+state.</p>
+<div class="pm-widget" data-pm="tree">
+  <h3>Explore a process tree</h3>
+  <p>Select a process to see its parent and role. Intermediate processes are omitted in this illustrative tree.</p>
+  <div class="pm-tree">
+    <button data-node="1">systemd · PID 1</button>
+    <div class="pm-tree-branches">
+      <div><button data-node="1459">crond · 1459</button></div>
+      <div><button data-node="1800">terminal · 1800</button>
+        <div class="pm-tree-child"><button data-node="2000">bash · 2000</button>
+          <div class="pm-tree-child"><button data-node="2001">sleep · 2001</button><button data-node="2002">bash · 2002</button></div>
+        </div>
+      </div>
+      <div><button data-node="1900">sshd · 1900</button></div>
+    </div>
+  </div>
+  <output class="pm-result" aria-live="polite">Select a process above.</output>
+</div>
+<h2 id="process-creation-and-memory">Process creation and memory</h2>
+<h3 id="fork-exec-wait-and-exit">Fork, exec, wait and exit</h3>
+<p>In the traditional model for running an external command such as
+<code>ls -l</code>, an interactive Bash shell usually creates a child
+process, then the child replaces its inherited executable image with the
+requested program. Implementations can use optimizations and related
+interfaces; this is the conceptual model.</p>
+<ol type="1">
+<li><strong>fork:</strong> Create a child with its own PID and inherited
+execution context. In C the return value is 0 in the child and the
+child’s PID in the parent (or -1 on failure).</li>
+<li><strong>execve:</strong> Replace the program image in the child. A
+successful exec does not return to the old code and does not create a
+new PID.</li>
+<li><strong>wait:</strong> The parent waits for a foreground child’s
+completion and retrieves its termination status. A background job lets
+the shell continue accepting commands.</li>
+<li><strong>exit:</strong> A process terminates; the kernel releases its
+resources, retaining the status until it is collected.</li>
+</ol>
+<div class="pm-diagram">
+  <div class="pm-band">Bash · PID 2000</div><div class="pm-down">↓ fork()</div>
+  <div class="pm-pair"><div><strong>Parent · 2000</strong><p>Shell continues</p><div class="pm-down">↓ wait()</div><p>Receives exit status</p></div><div><strong>Child · 2001</strong><p>Inherited context</p><div class="pm-down">↓ execve()</div><p>ls -l · same PID 2001<br>↓ exit</p></div></div>
+</div>
+<p>Shell builtins such as <code>cd</code>, <code>read</code> and
+<code>export</code> usually run in the current shell rather than needing
+an external process. That is why <code>cd</code> can change the shell’s
+working directory. A builtin executed in a subshell or a pipeline may
+have a different execution context.</p>
+<h3 id="parent-versus-child-shells">Parent versus child shells</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$$</span><span class="st">&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$PPID</span><span class="st">&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="va">$$</span> <span class="at">-o</span> pid,ppid,user,tty,stat,cmd</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$$</span><span class="st">&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$PPID</span><span class="st">&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$$</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Typing <code>bash</code> starts a nested interactive child shell
+within the same terminal. The parent waits. Compare the PIDs before,
+during and after. A new terminal tab often starts another shell, too.
+<code>su -</code> can create a login-style shell under another account;
+the immediate parent may be a <code>su</code> process.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">example_value</span><span class="op">=</span>10</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> <span class="at">-c</span> <span class="st">&#39;echo &quot;$example_value&quot;&#39;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">example_value</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> <span class="at">-c</span> <span class="st">&#39;echo &quot;$example_value&quot;&#39;</span></span></code></pre></div>
+<p>The first child normally prints an empty line and the second prints
+10, assuming no previous export. An exported value is inherited through
+the environment when a program is started. A child cannot change its
+parent’s ordinary environment variables or working directory.</p>
+<p>Create <code>change-dir.sh</code>:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp <span class="kw">||</span> <span class="bu">exit</span> 1</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code></pre></div>
+<p>Compare <code>bash change-dir.sh</code>, <code>./change-dir.sh</code>
+(after granting execute permission), and
+<code>source change-dir.sh</code> from a test directory. The first two
+usually execute in a separate process; sourcing runs in the current
+shell. The sourced script’s <code>exit</code> can exit your current
+shell, so source only trusted code. If the script creates a file, that
+file remains when a child exits because it changed the shared
+filesystem, not the process’s private working directory.</p>
+<h3 id="virtual-memory-and-copy-on-write-cow">Virtual memory and
+copy-on-write (COW)</h3>
+<p>Processes have independent virtual address spaces. Virtual addresses
+are translated through page tables to physical memory. The address space
+can include reserved areas, executable code, libraries, file mappings,
+stack and heap; not all of it must reside in RAM.</p>
+<p>A naive fork would immediately duplicate private memory. Linux
+generally uses <strong>copy-on-write</strong> for private inherited
+pages: parent and child can initially map the same physical page with
+write protection. When one writes, the kernel handles the resulting page
+fault, makes a private copy if necessary, and updates that process’s
+mapping. The other process retains the old contents. Shared mappings
+explicitly designed for interprocess sharing behave differently.</p>
+<div class="pm-widget" data-pm="cow">
+  <h3>Copy-on-write explorer</h3>
+  <p>Fork a process with three resident private pages, then write to page B in the child.</p>
+  <div class="pm-controls"><button data-action="fork">After fork()</button><button data-action="write">Child writes to B</button><button data-action="reset">Reset</button></div>
+  <div class="pm-cow" aria-live="polite"></div>
+  <output class="pm-result" aria-live="polite"></output>
+</div>
+<p>Step by step: a write tries to modify a protected page, triggers a
+page fault, the kernel resolves it, and the write resumes. This kind of
+page fault is a normal memory-management event, not necessarily a crash.
+A child may also allocate much more RAM than its parent; this is not
+inherently an error. For instance, a small shell can launch a large
+browser. COW optimizes fork; it is not a fix for the child being larger
+than its parent.</p>
+<h3 id="scheduler-and-context-switching">Scheduler and context
+switching</h3>
+<p>The CPU scheduler chooses runnable tasks to execute on available
+logical CPUs. On one CPU, several tasks may appear to run concurrently
+because the kernel switches among them rapidly. On multiple CPUs, tasks
+may run truly in parallel. A context switch saves the outgoing execution
+context and restores the next task’s context. The scheduler is one part
+of process management, not the entire kernel.</p>
+<div class="pm-diagram">
+ <div class="pm-band pm-light">Illustrative time-sharing on one logical CPU</div>
+ <div class="pm-timeline"><span>P1</span><span>P2</span><span>P3</span><span>P1</span><span>P3</span><span>P2</span><span>P1</span></div>
+ <p class="pm-muted">Time → &nbsp; Example allocation only; not a literal Linux scheduling algorithm or fixed quantum.</p>
+</div>
+<p>Read further: <a
+href="https://man7.org/linux/man-pages/man2/fork.2.html">fork(2)</a>, <a
+href="https://man7.org/linux/man-pages/man2/execve.2.html">execve(2)</a>,
+<a href="https://man7.org/linux/man-pages/man2/wait.2.html">wait(2)</a>,
+<a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux
+memory management</a>, <a
+href="https://docs.kernel.org/scheduler/index.html">scheduler
+documentation</a>.</p>
+<h2 id="process-states-and-the-lifecycle">Process states and the
+lifecycle</h2>
+<p>A process can exist without using the CPU. A ready task can execute
+as soon as scheduled; a running task is executing; a waiting task needs
+an event before it can continue. Linux normally groups running and
+runnable tasks under state R.</p>
+<div class="pm-diagram">
+ <div class="pm-pair"><div><strong>Ready (R)</strong><p>Waiting for CPU</p></div><div><strong>Running (R)</strong><p>Executing instructions</p></div></div>
+ <div class="pm-band pm-light">Ready ⇄ Running (dispatch / preemption)</div>
+ <div class="pm-pair"><div><strong>Sleeping (S / D)</strong><p>Running → waits for event → Ready</p></div><div><strong>Stopped (T)</strong><p>Active → stop signal → Stopped → continue → Runnable</p></div></div>
+ <div class="pm-band">Exit → Zombie (Z), if status not yet collected → Reaped</div>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Primary STAT code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>Running or runnable</td>
+</tr>
+<tr class="even">
+<td>S</td>
+<td>Interruptible sleep (e.g. waiting for input or timer)</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>Uninterruptible sleep, often I/O-related</td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td>Stopped by job control or stop signal</td>
+</tr>
+<tr class="odd">
+<td>t</td>
+<td>Stopped while traced/debugged</td>
+</tr>
+<tr class="even">
+<td>Z</td>
+<td>Zombie: terminated, status not yet reaped</td>
+</tr>
+<tr class="odd">
+<td>I</td>
+<td>Idle kernel thread</td>
+</tr>
+</tbody>
+</table>
+<p>Additional characters in <code>ps</code> STAT can provide more
+context:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Modifier</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td>Member of foreground process group</td>
+</tr>
+<tr class="even">
+<td><code>s</code></td>
+<td>Session leader</td>
+</tr>
+<tr class="odd">
+<td><code>l</code></td>
+<td>Multithreaded</td>
+</tr>
+<tr class="even">
+<td><code>N</code></td>
+<td>Low scheduling priority (positive nice value)</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;</code></td>
+<td>High scheduling priority</td>
+</tr>
+</tbody>
+</table>
+<p>For example, <code>Sl+</code> means interruptible sleep,
+multithreaded, foreground process group. <code>Ss</code> is a sleeping
+session leader. Foreground/background is about terminal job control;
+running/sleeping is about scheduler state. A foreground
+<code>sleep</code> process is normally sleeping.</p>
+<p>An <strong>orphan</strong> is a process whose parent has terminated.
+It may be adopted by PID 1 or an appropriate subreaper. A
+<strong>zombie</strong> has already terminated; its parent has yet to
+collect the status. A zombie normally consumes no ongoing CPU and has
+relinquished most resources. Sending SIGKILL to a zombie does not make
+it reaped; the responsible parent must collect its status or appropriate
+adoption must occur.</p>
+<h2 id="inspecting-processes-with-ps">Inspecting processes with ps</h2>
+<h3 id="basic-selection">Basic selection</h3>
+<p>The <code>ps</code> command produces a snapshot of process
+information. Unlike <code>top</code>, it does not continually refresh.
+By default on Linux procps it selects processes with the caller’s
+effective UID and same terminal; foreground and background processes can
+both appear.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300 <span class="kw">&amp;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="va">my_pid</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span> <span class="at">-o</span> pid,ppid,stat,tty,etime,time,comm</span></code></pre></div>
+<p>Sample output for the second command:</p>
+<pre class="text"><code>    PID    PPID STAT TT       ELAPSED     TIME COMMAND
+   4301    2000 S    pts/0      00:05 00:00:00 sleep</code></pre>
+<p><strong>ETIME / ELAPSED</strong> is wall-clock time since start;
+<strong>TIME</strong> is accumulated CPU time. A process may exist for
+five minutes yet have used almost no CPU. This is why sleep is useful
+for monitoring examples, but not for measuring CPU competition.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PID</td>
+<td>Process identifier</td>
+</tr>
+<tr class="even">
+<td>PPID</td>
+<td>Parent process identifier</td>
+</tr>
+<tr class="odd">
+<td>TTY / TT</td>
+<td>Controlling terminal</td>
+</tr>
+<tr class="even">
+<td>TIME</td>
+<td>Cumulative CPU time</td>
+</tr>
+<tr class="odd">
+<td>CMD / COMMAND</td>
+<td>Command name or command line, depending on format</td>
+</tr>
+</tbody>
+</table>
+<p>TTY is historically named after a teletypewriter. <code>tty</code>
+prints the terminal device attached to standard input; GUI terminal tabs
+usually use pseudo-terminals (<code>/dev/pts/0</code>,
+<code>/dev/pts/1</code>). Virtual consoles may use <code>tty1</code>,
+<code>tty2</code>, etc. A <code>?</code> in ps means no controlling
+terminal, a common situation for daemons and kernel threads.</p>
+<h3 id="options-and-output-styles">Options and output styles</h3>
+<p>Linux procps supports UNIX options with a dash, BSD options without a
+dash and GNU long options.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Selection / display</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ps</code></td>
+<td>Same effective user and terminal by default</td>
+</tr>
+<tr class="even">
+<td><code>ps a</code></td>
+<td>Broader selection of processes with terminals, across users</td>
+</tr>
+<tr class="odd">
+<td><code>ps x</code></td>
+<td>Include user’s processes without controlling terminals</td>
+</tr>
+<tr class="even">
+<td><code>ps ax</code></td>
+<td>All visible processes</td>
+</tr>
+<tr class="odd">
+<td><code>ps aux</code></td>
+<td>All visible processes, user/resource-oriented format</td>
+</tr>
+<tr class="even">
+<td><code>ps -e</code> or <code>ps -A</code></td>
+<td>All visible processes</td>
+</tr>
+<tr class="odd">
+<td><code>ps -f</code></td>
+<td>Full format</td>
+</tr>
+<tr class="even">
+<td><code>ps -ef</code></td>
+<td>All processes, full format</td>
+</tr>
+<tr class="odd">
+<td><code>ps -l</code></td>
+<td>Long format</td>
+</tr>
+<tr class="even">
+<td><code>ps -p 4301</code></td>
+<td>Select a PID</td>
+</tr>
+<tr class="odd">
+<td><code>ps -u root</code></td>
+<td>Select by effective user</td>
+</tr>
+<tr class="even">
+<td><code>ps -C sleep</code></td>
+<td>Select by executable name</td>
+</tr>
+<tr class="odd">
+<td><code>ps --pid 4301</code></td>
+<td>GNU long option for PID selection</td>
+</tr>
+<tr class="even">
+<td><code>ps -eo pid,ppid,user,stat,ni,comm</code></td>
+<td>All processes with chosen columns</td>
+</tr>
+</tbody>
+</table>
+<p>Prefer <code>ps aux</code> over <code>ps -aux</code>; the dashed form
+has ambiguous historical meaning. The <code>a</code> option is not
+simply “foreground processes.”</p>
+<h3 id="reading-ps--ef">Reading ps -ef</h3>
+<pre class="text"><code>UID       PID  PPID  C STIME TTY      TIME     CMD
+root        1     0  0 08:00 ?        00:00:01 /usr/lib/systemd/systemd
+student  2000  1800  0 08:05 pts/0    00:00:00 bash
+student  4301  2000  0 08:08 pts/0    00:00:00 sleep 300</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>UID</td>
+<td>Effective user (name or numeric UID)</td>
+</tr>
+<tr class="even">
+<td>PID / PPID</td>
+<td>Process and parent IDs</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>Integer CPU utilization calculated over the process lifetime</td>
+</tr>
+<tr class="even">
+<td>STIME</td>
+<td>Start time or date</td>
+</tr>
+<tr class="odd">
+<td>TTY</td>
+<td>Controlling terminal</td>
+</tr>
+<tr class="even">
+<td>TIME</td>
+<td>CPU time used</td>
+</tr>
+<tr class="odd">
+<td>CMD</td>
+<td>Command with arguments when available</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reading-ps--l">Reading ps -l</h3>
+<p>The long format is useful for state and scheduling information. The
+columns may vary by version.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F</td>
+<td>Process flags (a bit field; not a simple state code)</td>
+</tr>
+<tr class="even">
+<td>S</td>
+<td>Primary process state</td>
+</tr>
+<tr class="odd">
+<td>UID</td>
+<td>User ID</td>
+</tr>
+<tr class="even">
+<td>PID / PPID</td>
+<td>Process and parent IDs</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>Lifetime CPU utilization, integer percentage</td>
+</tr>
+<tr class="even">
+<td>PRI / NI</td>
+<td>Scheduling priority representation and nice value</td>
+</tr>
+<tr class="odd">
+<td>ADDR</td>
+<td>Memory address field (often shown as a dash on modern Linux)</td>
+</tr>
+<tr class="even">
+<td>SZ</td>
+<td>Size in physical pages of the process’s core image, including text,
+data and stack</td>
+</tr>
+<tr class="odd">
+<td>WCHAN</td>
+<td>Kernel function in which a sleeping task waits, when available</td>
+</tr>
+<tr class="even">
+<td>TTY / TIME / CMD</td>
+<td>Controlling terminal, CPU time and command</td>
+</tr>
+</tbody>
+</table>
+<p>Run <code>ps -l</code> and compare the state and priority columns
+against <code>ps -o pid,stat,ni,pri,comm</code>. Do not assume the
+numerical PRI shown by every tool uses the same scale.</p>
+<h3 id="reading-ps-aux">Reading ps aux</h3>
+<pre class="text"><code>USER       PID %CPU %MEM    VSZ   RSS TTY   STAT START TIME COMMAND
+root         1  0.1  0.8  40460 32564 ?     Ss   08:00 0:01 systemd
+student   2000  0.0  0.1  12340  4200 pts/0 Ss   08:05 0:00 bash
+student   4301  0.0  0.0   5400  1600 pts/0 S    08:08 0:00 sleep 300</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>USER</td>
+<td>Effective user</td>
+</tr>
+<tr class="even">
+<td>PID</td>
+<td>Process ID</td>
+</tr>
+<tr class="odd">
+<td>%CPU</td>
+<td>CPU use averaged over elapsed process lifetime in ps</td>
+</tr>
+<tr class="even">
+<td>%MEM</td>
+<td>RSS as a percentage of physical memory</td>
+</tr>
+<tr class="odd">
+<td>VSZ</td>
+<td>Virtual memory size (KiB in ordinary ps output)</td>
+</tr>
+<tr class="even">
+<td>RSS</td>
+<td>Resident set size (KiB), physical pages currently resident</td>
+</tr>
+<tr class="odd">
+<td>TTY</td>
+<td>Controlling terminal</td>
+</tr>
+<tr class="even">
+<td>STAT</td>
+<td>Primary state plus modifiers</td>
+</tr>
+<tr class="odd">
+<td>START</td>
+<td>Start time/date</td>
+</tr>
+<tr class="even">
+<td>TIME</td>
+<td>Accumulated CPU time</td>
+</tr>
+<tr class="odd">
+<td>COMMAND</td>
+<td>Command line</td>
+</tr>
+</tbody>
+</table>
+<p>VSZ includes address-space allocations and mappings, so 4 GiB VSZ
+with 320 MiB RSS does not mean that 4 GiB RAM is occupied. Shared pages
+may appear in several processes’ RSS; summing every RSS can double-count
+memory. <code>ps aux</code> is useful for resource information;
+<code>ps -ef</code> makes parent relationships clearer.</p>
+<div class="pm-widget" data-pm="ps">
+ <h3>Read a process listing</h3>
+ <p>Switch formats or select a PID. The mock listing is a fixed teaching snapshot.</p>
+ <div class="pm-controls"><label>Format <select data-field="format"><option value="ef">ps -ef</option><option value="aux">ps aux</option><option value="custom">ps -eo pid,ppid,stat,comm</option></select></label><label>PID <select data-field="pid"><option value="all">All</option><option>1</option><option>2000</option><option>4301</option><option>4302</option></select></label></div>
+ <div class="pm-table-scroll"><table><thead></thead><tbody></tbody></table></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+<p>Reference: <a
+href="https://man7.org/linux/man-pages/man1/ps.1.html">ps(1), including
+process selection, format specifiers and state codes</a>.</p>
+<h2 id="finding-processes-and-understanding-trees">Finding processes and
+understanding trees</h2>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pidof</span> bash</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pgrep</span> bash</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pgrep</span> <span class="at">-x</span> bash</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pgrep</span> <span class="at">-l</span> bash</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pgrep</span> <span class="at">-a</span> bash</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-C</span> bash <span class="at">-o</span> pid,ppid,user,tty,cmd</span></code></pre></div>
+<p>If <code>pgrep bash</code> prints two PIDs, such as 3847 and 3946,
+there are two matching processes. They may belong to two terminal tabs,
+a nested shell, or a user-switch session; the two numbers do not
+identify the same process. Verify this in each tab with
+<code>echo $$</code> and inspect the actual parent relationships:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-fp</span> 3847,3946  <span class="co"># Replace with the actual live PIDs.</span></span></code></pre></div>
+<p>PIDs 2795, 3068 and 3664 could similarly represent three Bash
+instances; <code>su</code> may be an intermediate parent. Do not infer
+the exact tree solely from a list of PIDs.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pidof bash</code></td>
+<td>Find PIDs of a named program</td>
+</tr>
+<tr class="even">
+<td><code>pgrep bash</code></td>
+<td>Match process names against a regular expression</td>
+</tr>
+<tr class="odd">
+<td><code>pgrep -x bash</code></td>
+<td>Require an exact name match</td>
+</tr>
+<tr class="even">
+<td><code>pgrep -l bash</code></td>
+<td>PID and process name</td>
+</tr>
+<tr class="odd">
+<td><code>pgrep -a bash</code></td>
+<td>PID and full command line</td>
+</tr>
+<tr class="even">
+<td><code>pgrep -u root bash</code></td>
+<td>Match by effective user and name</td>
+</tr>
+<tr class="odd">
+<td><code>pgrep -P 2000</code></td>
+<td>Find direct children of PID 2000</td>
+</tr>
+<tr class="even">
+<td><code>pgrep -f backup.sh</code></td>
+<td>Search full command lines; can match more than intended</td>
+</tr>
+<tr class="odd">
+<td><code>pstree</code></td>
+<td>Show process hierarchy</td>
+</tr>
+<tr class="even">
+<td><code>pstree -p</code></td>
+<td>Include PIDs</td>
+</tr>
+<tr class="odd">
+<td><code>pstree -sp $$</code></td>
+<td>Show current shell and ancestors</td>
+</tr>
+<tr class="even">
+<td><code>pstree -p $$</code></td>
+<td>Show current shell and descendants</td>
+</tr>
+</tbody>
+</table>
+<p>In a tree, <code>NetworkManager───3*[{NetworkManager}]</code> is an
+example of compressed display: braces mark threads, and the multiplier
+tells how many identical displayed branches were combined.
+<code>pstree</code> can hide/compress branches; it is not a full
+accounting of memory or CPU consumption.</p>
+<h3 id="why-grep-sometimes-matches-too-much">Why grep sometimes matches
+too much</h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> aux <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-i</span> vi</span></code></pre></div>
+<p>The pipe passes the listing to grep; <code>-i</code> ignores letter
+case. This searches the whole text, including arguments or usernames. It
+may return a process named <code>dconf-service</code> because “service”
+contains “vi”. It may even return the grep process because its arguments
+contain the pattern.</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> aux <span class="kw">|</span> <span class="fu">grep</span> <span class="st">&#39;[v]i&#39;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pgrep</span> <span class="at">-x</span> vi</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-C</span> vi</span></code></pre></div>
+<p>The bracket trick commonly avoids grep matching its own displayed
+pattern, but does not solve broad substring matching elsewhere. Use
+exact process-name selection when appropriate. On a system where
+<code>vi</code> starts <code>vim</code>, check the actual executable
+name.</p>
+<p>References: <a
+href="https://man7.org/linux/man-pages/man1/pgrep.1.html">pgrep/pkill</a>,
+<a href="https://man7.org/linux/man-pages/man1/pidof.1.html">pidof</a>,
+<a
+href="https://man7.org/linux/man-pages/man1/pstree.1.html">pstree</a>.</p>
+<h2 id="real-time-monitoring-with-top-and-htop">Real-time monitoring
+with top and htop</h2>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">top</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Press q to quit.</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">htop</span></span></code></pre></div>
+<p>Install htop if it is missing and you are authorized:
+<code>sudo dnf install htop</code>. <code>top</code> periodically
+samples processes; htop provides an interactive visual interface with
+per-CPU meters, search and process tree. The exact columns, keys and
+presentation can vary by version/configuration.</p>
+<h3 id="understand-the-summary">Understand the summary</h3>
+<p>Imagine a Fedora VM displaying 231 tasks, with 1 running, 230
+sleeping, 0 stopped and 0 zombie. This is normal on an idle system: many
+processes are waiting for files, user input, network requests, or
+timers. A task count can include threads depending on display mode.</p>
+<table>
+<thead>
+<tr class="header">
+<th>CPU abbreviation</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>us</td>
+<td>User-mode time for ordinary user tasks</td>
+</tr>
+<tr class="even">
+<td>sy</td>
+<td>Kernel/system-mode time</td>
+</tr>
+<tr class="odd">
+<td>ni</td>
+<td>User-mode time for niced tasks</td>
+</tr>
+<tr class="even">
+<td>id</td>
+<td>Idle time</td>
+</tr>
+<tr class="odd">
+<td>wa</td>
+<td>Time accounted as I/O wait</td>
+</tr>
+<tr class="even">
+<td>hi</td>
+<td>Servicing hardware interrupts</td>
+</tr>
+<tr class="odd">
+<td>si</td>
+<td>Servicing software interrupts</td>
+</tr>
+<tr class="even">
+<td>st</td>
+<td>Steal time, relevant to virtual machines sharing host CPU</td>
+</tr>
+</tbody>
+</table>
+<p>An example sample with <code>97.7 id</code> has about 2.3% non-idle
+accounting; not all non-idle categories are ordinary active CPU
+execution. CPU percentages are sampled over intervals, and process CPU
+percentages may exceed 100% in some multicore display modes.</p>
+<h3 id="load-average-is-not-cpu-percentage">Load average is not CPU
+percentage</h3>
+<p>Load average shows the exponentially smoothed number of runnable and
+uninterruptibly sleeping tasks over approximately 1, 5 and 15 minutes.
+Example: 0.31, 0.13, 0.05. In a two-vCPU VM, a sustained load of 2
+consisting only of runnable tasks can indicate roughly full CPU demand;
+load may also be high because of I/O waits. CPU 0 and CPU 1 in htop
+represent logical CPUs visible to the guest.</p>
+<h3 id="memory-summary">Memory summary</h3>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th style="text-align: right;">Example (MiB)</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">3885.4</td>
+<td>Physical RAM visible to the VM</td>
+</tr>
+<tr class="even">
+<td>Free</td>
+<td style="text-align: right;">100.3</td>
+<td>Currently unused RAM</td>
+</tr>
+<tr class="odd">
+<td>Used</td>
+<td style="text-align: right;">2550.4</td>
+<td>Used memory as reported by that tool/version</td>
+</tr>
+<tr class="even">
+<td>Buff/cache</td>
+<td style="text-align: right;">1392.6</td>
+<td>Buffer/cache accounting</td>
+</tr>
+<tr class="odd">
+<td>Available</td>
+<td style="text-align: right;">1334.9</td>
+<td>Estimated memory available for new workload without swapping</td>
+</tr>
+<tr class="even">
+<td>Swap used</td>
+<td style="text-align: right;">92.3</td>
+<td>Swap space occupied</td>
+</tr>
+</tbody>
+</table>
+<p>These are illustrative screenshot-style numbers; summaries vary by
+tool version and some categories overlap or are calculated differently.
+Linux uses RAM for file caching when possible, so <strong>low free RAM
+alone is not proof of memory pressure</strong>. Available is usually a
+better starting point. Swap may be disk-backed or compressed RAM via
+zram (common in Fedora). Swap is not extra physical RAM.</p>
+<h3 id="process-columns">Process columns</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PID</td>
+<td>Process ID</td>
+</tr>
+<tr class="even">
+<td>USER</td>
+<td>Effective user</td>
+</tr>
+<tr class="odd">
+<td>PR / PRI</td>
+<td>Displayed scheduling priority</td>
+</tr>
+<tr class="even">
+<td>NI</td>
+<td>Nice value</td>
+</tr>
+<tr class="odd">
+<td>VIRT</td>
+<td>Virtual address space</td>
+</tr>
+<tr class="even">
+<td>RES</td>
+<td>Resident memory (physical pages)</td>
+</tr>
+<tr class="odd">
+<td>SHR</td>
+<td>Potentially shared part of resident memory</td>
+</tr>
+<tr class="even">
+<td>S</td>
+<td>State</td>
+</tr>
+<tr class="odd">
+<td>%CPU</td>
+<td>CPU utilization during sampling (top/htop)</td>
+</tr>
+<tr class="even">
+<td>%MEM</td>
+<td>Resident memory relative to total RAM</td>
+</tr>
+<tr class="odd">
+<td>TIME+</td>
+<td>Accumulated CPU time with finer precision</td>
+</tr>
+<tr class="even">
+<td>COMMAND</td>
+<td>Task name or command line</td>
+</tr>
+</tbody>
+</table>
+<p>If a task shows VIRT 230 MiB, RES 6.61 MiB and SHR 3.75 MiB, the 230
+MiB does not all reside in physical RAM. RES includes pages potentially
+shared with other tasks; SHR is not a precise measurement of exclusively
+shared physical pages.</p>
+<div class="pm-widget" data-pm="memory">
+ <h3>Virtual versus resident memory</h3>
+ <div class="pm-controls"><label>VIRT (MiB) <input data-field="virt" type="number" min="1" max="100000" value="230"></label><label>RES (MiB) <input data-field="res" type="number" min="0" step=".01" value="6.61"></label><label>SHR (MiB) <input data-field="shr" type="number" min="0" step=".01" value="3.75"></label></div>
+ <div class="pm-meter-label">Virtual address space <span data-value="virt"></span></div><div class="pm-meter"><span data-bar="virt"></span></div>
+ <div class="pm-meter-label">Resident memory <span data-value="res"></span></div><div class="pm-meter"><span data-bar="res"></span></div>
+ <div class="pm-meter-label">Potentially shareable resident portion <span data-value="shr"></span></div><div class="pm-meter"><span data-bar="shr"></span></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+<h3 id="keyboard-controls">Keyboard controls</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Action</th>
+<th>top</th>
+<th>htop</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quit</td>
+<td>q</td>
+<td>F10 or q</td>
+</tr>
+<tr class="even">
+<td>Help</td>
+<td>h or ?</td>
+<td>F1</td>
+</tr>
+<tr class="odd">
+<td>Sort CPU</td>
+<td>P</td>
+<td>P (or F6 and choose CPU)</td>
+</tr>
+<tr class="even">
+<td>Sort memory</td>
+<td>M</td>
+<td>M (or F6 and choose memory)</td>
+</tr>
+<tr class="odd">
+<td>Send signal</td>
+<td>k</td>
+<td>F9</td>
+</tr>
+<tr class="even">
+<td>Change nice</td>
+<td>r</td>
+<td>F7/F8 decrease/increase nice</td>
+</tr>
+<tr class="odd">
+<td>Toggle individual CPU displays</td>
+<td>1</td>
+<td>Usually shown by default</td>
+</tr>
+<tr class="even">
+<td>Search / filter</td>
+<td>version-dependent</td>
+<td>F3 / F4</td>
+</tr>
+<tr class="odd">
+<td>Process tree</td>
+<td>V (forest mode in many versions)</td>
+<td>F5</td>
+</tr>
+</tbody>
+</table>
+<p>Ctrl+C sends SIGINT (signal 2 on common Linux architectures) to the
+foreground process group. A message acknowledging signal 2 after
+interrupting htop does not by itself indicate a software malfunction.
+Prefer the normal quit key.</p>
+<p>References: <a
+href="https://man7.org/linux/man-pages/man1/top.1.html">top(1)</a>, <a
+href="https://htop.dev/">htop documentation</a>, <a
+href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">proc_loadavg(5)</a>.</p>
+<h2 id="shell-parameters-exit-status-and-job-control">Shell parameters,
+exit status and job control</h2>
+<h3 id="special-and-positional-parameters">Special and positional
+parameters</h3>
+<p>Create <code>process-info.sh</code>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;Script: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$0</span><span class="st">&quot;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;PID: %s\nPPID: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$$</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$PPID</span><span class="st">&quot;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;First: %s\nSecond: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$1</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$2</span><span class="st">&quot;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;Argument count: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$#</span><span class="st">&quot;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;Argument: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$@</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Run: <code>bash process-info.sh "Linux Lab" Fedora</code>. It
+receives two arguments, not three.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>$0</code></td>
+<td>Shell or script invocation name</td>
+</tr>
+<tr class="even">
+<td><code>$1</code>, <code>$2</code></td>
+<td>Positional arguments; use <code>${10}</code> for the tenth</td>
+</tr>
+<tr class="odd">
+<td><code>$#</code></td>
+<td>Number of positional arguments</td>
+</tr>
+<tr class="even">
+<td><code>"$@"</code></td>
+<td>Each original argument as a separate word</td>
+</tr>
+<tr class="odd">
+<td><code>"$*"</code></td>
+<td>All positional arguments joined using the first character of IFS
+(space by default)</td>
+</tr>
+<tr class="even">
+<td><code>$?</code></td>
+<td>Most recent command/pipeline exit status</td>
+</tr>
+<tr class="odd">
+<td><code>$$</code></td>
+<td>Invoking shell PID; unchanged in some subshell contexts</td>
+</tr>
+<tr class="even">
+<td><code>$PPID</code></td>
+<td>Parent PID recorded by Bash</td>
+</tr>
+<tr class="odd">
+<td><code>$BASHPID</code></td>
+<td>PID of the current Bash process</td>
+</tr>
+<tr class="even">
+<td><code>$!</code></td>
+<td>PID of the most recently started asynchronous job/process (for a
+pipeline, typically its last process)</td>
+</tr>
+</tbody>
+</table>
+<div class="pm-widget" data-pm="args">
+ <h3>How quoting changes arguments</h3>
+ <div class="pm-terminal">$ ./script.sh "Linux Lab" Fedora</div>
+ <div class="pm-controls"><button data-action="at">"$@"</button><button data-action="star">"$*"</button></div>
+ <div class="pm-args"></div><output class="pm-result" aria-live="polite"></output>
+</div>
+<h3 id="exit-status-not-an-error-number">Exit status, not an error
+number</h3>
+<p>Bash tests exit status: zero generally means success; a nonzero value
+has a command-specific meaning. An exit status is different from the
+printed standard output.</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /etc</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">not_a_real_command</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">false</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div>
+<p>The last two echoed values are 1 then 0, because the first echo
+itself succeeded. Capture a status immediately when needed:
+<code>status=$?</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Status</th>
+<th>Typical interpretation in Bash</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>Success</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>General failure, or a false test</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>Incorrect usage or syntax in some commands</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">126</td>
+<td>Found but not executable</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">127</td>
+<td>Command not found (not a syntax error)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">130</td>
+<td>Termination by SIGINT (128 + 2)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">137</td>
+<td>Termination by SIGKILL (128 + 9)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">143</td>
+<td>Termination by SIGTERM (128 + 15)</td>
+</tr>
+</tbody>
+</table>
+<p>The 128 + signal convention is Bash’s reported status for a command
+terminated by a fatal signal, not proof that every program returning
+that number was signaled.</p>
+<h3 id="foreground-and-background">Foreground and background</h3>
+<p>A <strong>foreground job</strong> normally owns terminal interaction
+while the shell waits. A <strong>background job</strong> lets the shell
+accept other commands. A job may contain multiple processes in a
+pipeline; job IDs such as <code>%1</code> are local to the shell, not
+system PIDs.</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Waits for completion; the prompt is normally unavailable meanwhile.</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300 <span class="kw">&amp;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample output: [1] 4301</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$!</span><span class="st">&quot;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="bu">jobs</span> <span class="at">-l</span></span></code></pre></div>
+<p>The bracket number is the job number; 4301 is an example PID. A
+background job that tries to read from its controlling terminal may be
+stopped by SIGTTIN. Background does not mean daemon or sleeping.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>command &amp;</code></td>
+<td>Start asynchronously</td>
+</tr>
+<tr class="even">
+<td><code>jobs</code>, <code>jobs -l</code></td>
+<td>List this shell’s jobs, with PIDs using -l</td>
+</tr>
+<tr class="odd">
+<td>Ctrl+Z</td>
+<td>Send terminal stop signal (SIGTSTP) to foreground group</td>
+</tr>
+<tr class="even">
+<td><code>bg %1</code></td>
+<td>Resume stopped job 1 in background</td>
+</tr>
+<tr class="odd">
+<td><code>fg %1</code></td>
+<td>Move job 1 to foreground; resume if stopped</td>
+</tr>
+<tr class="even">
+<td>Ctrl+C</td>
+<td>Send SIGINT to foreground group</td>
+</tr>
+<tr class="odd">
+<td><code>wait "$my_pid"</code></td>
+<td>Wait for a child and obtain its status (after capturing PID)</td>
+</tr>
+</tbody>
+</table>
+<div class="pm-widget" data-pm="jobs">
+ <h3>Job control simulator</h3>
+ <p>Run sleep, suspend it, resume it in the background, bring it forward, then interrupt it. This simulation does not execute Linux commands.</p>
+ <pre class="pm-terminal" aria-live="polite"></pre>
+ <div class="pm-controls"><button data-action="fgstart">sleep 300</button><button data-action="bgstart">sleep 300 &amp;</button><button data-action="stop">Ctrl+Z</button><button data-action="bg">bg %1</button><button data-action="fg">fg %1</button><button data-action="int">Ctrl+C</button><button data-action="list">jobs -l</button><button data-action="reset">Reset</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+<p>Try the sequence in a terminal, observing the status with
+<code>ps -C sleep -o pid,ppid,stat,comm</code> in a second terminal. Use
+<code>jobs</code> in the original shell; it does not enumerate every
+process on your machine. A stopped task normally shows T. Continuing a
+sleep does not guarantee the remaining wall-clock delay is preserved
+exactly.</p>
+<p>References: <a
+href="https://www.gnu.org/software/bash/manual/html_node/Special-Parameters.html">Bash
+special parameters</a>, <a
+href="https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html">exit
+status</a>, <a
+href="https://www.gnu.org/software/bash/manual/html_node/Job-Control-Basics.html">job
+control basics</a>.</p>
+<h2 id="process-signals-and-safe-termination">Process signals and safe
+termination</h2>
+<p>A signal is a kernel-mediated notification delivered to a process or
+process group. The name <code>kill</code> is historical: the command
+sends a signal, which may cause termination, suspension, continuation,
+or an application-specific reaction.</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="at">-l</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th style="text-align: right;">Number on Fedora x86/ARM64</th>
+<th>Typical/default effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SIGHUP</td>
+<td style="text-align: right;">1</td>
+<td>Hangup; terminate unless handled differently</td>
+</tr>
+<tr class="even">
+<td>SIGINT</td>
+<td style="text-align: right;">2</td>
+<td>Interrupt; terminate unless handled differently</td>
+</tr>
+<tr class="odd">
+<td>SIGKILL</td>
+<td style="text-align: right;">9</td>
+<td>Forced termination, cannot be caught, blocked or ignored</td>
+</tr>
+<tr class="even">
+<td>SIGTERM</td>
+<td style="text-align: right;">15</td>
+<td>Request termination; can be handled</td>
+</tr>
+<tr class="odd">
+<td>SIGCONT</td>
+<td style="text-align: right;">18</td>
+<td>Continue a stopped process</td>
+</tr>
+<tr class="even">
+<td>SIGSTOP</td>
+<td style="text-align: right;">19</td>
+<td>Force stop; cannot be caught, blocked or ignored</td>
+</tr>
+<tr class="odd">
+<td>SIGTSTP</td>
+<td style="text-align: right;">20</td>
+<td>Terminal stop; normally stops, may be handled</td>
+</tr>
+</tbody>
+</table>
+<p>Use symbolic signal names in scripts where possible because numeric
+assignments vary by architecture. Ctrl+C and Ctrl+Z normally signal the
+foreground process group, not just one PID; they do not send the same
+signal.</p>
+<p><strong>SIGTERM versus SIGKILL:</strong> send SIGTERM first to give a
+responsive application a chance to perform its own cleanup if it
+supports a handler. SIGKILL prevents the application from performing
+custom cleanup; pending disk writes or application state can be lost,
+although the kernel still releases process resources. A task stuck in
+uninterruptible sleep may not disappear immediately even after SIGKILL.
+SIGHUP defaults to termination but some daemons reload configuration
+when they receive it; consult the application documentation.</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300 <span class="kw">&amp;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="va">my_pid</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span> <span class="at">-o</span> pid,stat,comm</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="at">-STOP</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span> <span class="at">-o</span> pid,stat,comm</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="at">-CONT</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="at">-TERM</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="bu">wait</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$?</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The final status is normally 143 on Bash if sleep was terminated by
+SIGTERM. Similarly, <code>kill "$my_pid"</code>,
+<code>kill -15 "$my_pid"</code> and <code>kill -SIGTERM "$my_pid"</code>
+request SIGTERM; <code>kill -9 "$my_pid"</code> sends SIGKILL. Verify
+any PID immediately before use: PIDs can be reused. SIGCONT resumes
+execution but does not itself grant terminal foreground ownership.</p>
+<div class="pm-widget" data-pm="signals">
+ <h3>Signal lifecycle explorer</h3>
+ <p>Send signals to an illustrative process with default signal dispositions. Stop and continue it; then compare termination signals.</p>
+ <div class="pm-state"><span class="pm-state-tag"></span><span class="pm-state-desc"></span></div>
+ <div class="pm-controls"><button data-action="STOP">SIGSTOP (19)</button><button data-action="TSTP">SIGTSTP (20)</button><button data-action="CONT">SIGCONT (18)</button><button data-action="TERM">SIGTERM (15)</button><button data-action="INT">SIGINT (2)</button><button data-action="KILL">SIGKILL (9)</button><button data-action="reset">New process</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+<h3 id="selecting-targets">Selecting targets</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Selection</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>kill -TERM PID</code></td>
+<td>One PID (substitute actual number)</td>
+</tr>
+<tr class="even">
+<td><code>kill -HUP PID</code></td>
+<td>Sends hangup signal</td>
+</tr>
+<tr class="odd">
+<td><code>pkill -x sleep</code></td>
+<td>Exact-name matches, default SIGTERM</td>
+</tr>
+<tr class="even">
+<td><code>pkill -9 -x sleep</code></td>
+<td>Exact-name matches, SIGKILL</td>
+</tr>
+<tr class="odd">
+<td><code>killall sleep</code></td>
+<td>Linux name-based matching, default SIGTERM</td>
+</tr>
+</tbody>
+</table>
+<p>Name-based commands can affect several processes, including other
+sessions or users when permissions allow. Inspect matching targets first
+using <code>pgrep -a -x sleep</code>. An unprivileged user generally can
+signal their own processes subject to credential rules; administrative
+privileges can broaden scope.</p>
+<p>Reference: <a
+href="https://man7.org/linux/man-pages/man7/signal.7.html">signal(7)</a>,
+<a
+href="https://man7.org/linux/man-pages/man1/kill.1.html">kill(1)</a>.</p>
+<h2 id="cpu-scheduling-priority-nice-and-renice">CPU scheduling
+priority: nice and renice</h2>
+<p>For normal time-sharing scheduling, Linux uses niceness values from
+-20 through 19. There are 40 possible integer values. A higher numerical
+nice value generally means <strong>less CPU scheduling weight</strong>
+relative to competing tasks, not a guaranteed CPU percentage or
+completion order.</p>
+<p>For normal tasks, the priority shown by top commonly follows PR = 20
++ NI. Other tools may use different conventions, and real-time policies
+(often shown as rt) are not described by this formula. Nice is a
+relative scheduling influence, not the same as real-time priority.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">NI</th>
+<th style="text-align: right;">Typical PR in top</th>
+<th>Normal scheduling preference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">-20</td>
+<td style="text-align: right;">0</td>
+<td>Highest niceness-based preference</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-10</td>
+<td style="text-align: right;">10</td>
+<td>Higher</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20</td>
+<td>Default</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">30</td>
+<td>Lower</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">39</td>
+<td>Lowest</td>
+</tr>
+</tbody>
+</table>
+<div class="pm-widget" data-pm="nice">
+ <h3>CPU priority explorer</h3>
+ <label>Nice value <input data-field="nice" type="range" min="-20" max="19" value="0" step="1"></label>
+ <div class="pm-pair"><div><small>NI</small><strong data-value="ni">0</strong></div><div><small>Typical top PR</small><strong data-value="pr">20</strong></div></div>
+ <output class="pm-result" aria-live="polite"></output>
+ <div class="pm-terminal" data-value="command"></div>
+ <p class="pm-muted">Assumes parent NI = 0 and normal scheduling. Negative adjustments normally need permission.</p>
+</div>
+<h3 id="starting-a-process-with-nice">Starting a process with nice</h3>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nice</span> <span class="at">-n</span> 10 sleep 300 <span class="kw">&amp;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="va">my_pid</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span> <span class="at">-o</span> pid,ppid,ni,comm</span></code></pre></div>
+<p>GNU <code>nice -n 10</code> adjusts the inherited nice value by +10.
+Without <code>-n</code>, the default adjustment is +10. If the parent
+nice value is 5, the child will typically have NI 15, not 10 (subject to
+bounds and permissions).</p>
+<h3 id="changing-an-existing-process-with-renice">Changing an existing
+process with renice</h3>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">renice</span> 15 <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span> <span class="at">-o</span> pid,ni,comm</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="st">&quot;</span><span class="va">$my_pid</span><span class="st">&quot;</span></span></code></pre></div>
+<p>On Linux util-linux renice, the plain numeric value normally sets an
+absolute nice value. <code>-p</code> selects PIDs; <code>-g</code>
+selects process groups and <code>-u</code> users (use care with these
+broader targets). In current util-linux, <code>--priority</code>
+explicitly selects an absolute value and <code>--relative</code> a
+change; <code>-n</code> can become relative if POSIXLY_CORRECT is set.
+Check the local manual for the installed version.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>nice</th>
+<th>renice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>When</td>
+<td>Before executing a command</td>
+<td>Existing process</td>
+</tr>
+<tr class="even">
+<td>Input</td>
+<td>Relative adjustment and command</td>
+<td>New absolute value by default, and PID/other selector</td>
+</tr>
+<tr class="odd">
+<td>PID</td>
+<td>Not required</td>
+<td>Normally required for a single process</td>
+</tr>
+<tr class="even">
+<td>Effect</td>
+<td>Launches command with changed nice</td>
+<td>Updates a running process</td>
+</tr>
+</tbody>
+</table>
+<h3 id="user-privileges">User privileges</h3>
+<p>A normal user can usually increase nice for processes they own,
+thereby lowering their scheduling preference; decreasing nice usually
+needs suitable resource limits or privileges (e.g. CAP_SYS_NICE). Moving
+from NI 10 back to 0 increases scheduling preference, even though 0 is
+the default; it can fail.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Old NI → new NI</th>
+<th>Typical unprivileged result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 → 10</td>
+<td>Allowed for own process</td>
+</tr>
+<tr class="even">
+<td>10 → 19</td>
+<td>Allowed</td>
+</tr>
+<tr class="odd">
+<td>19 → 10</td>
+<td>Denied without suitable privilege/limit</td>
+</tr>
+<tr class="even">
+<td>10 → 0</td>
+<td>Denied without suitable privilege/limit</td>
+</tr>
+<tr class="odd">
+<td>0 → -20</td>
+<td>Denied without suitable privilege/limit</td>
+</tr>
+</tbody>
+</table>
+<p>On an authorized lab VM, an administrator may use
+<code>sudo renice -20 -p PID</code> after confirming the PID and
+purpose, but raising priority unnecessarily is not recommended.</p>
+<h3 id="observe-actual-cpu-competition-safely">Observe actual CPU
+competition safely</h3>
+<p>Sleep is good for observing NI and PR, not for comparing CPU
+utilization because it is usually not runnable. To observe competing
+CPU-bound tasks, run two bounded jobs on the same allowed logical CPU
+(replace 0 with an available CPU; check
+<code>taskset -pc $$</code>):</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">taskset</span> <span class="at">-c</span> 0 timeout 20s yes <span class="op">&gt;</span> /dev/null <span class="kw">&amp;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="ex">taskset</span> <span class="at">-c</span> 0 nice <span class="at">-n</span> 10 timeout 20s yes <span class="op">&gt;</span> /dev/null <span class="kw">&amp;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="ex">top</span></span></code></pre></div>
+<p>Assuming normal scheduling, comparable cgroups and the same inherited
+NI of zero, the NI 0 task will typically receive more CPU time. Linux
+scheduling weights for nice 0 and 10 are approximately 1024 and 110,
+suggesting about 90% versus 10% of a single CPU <strong>under idealized
+equal conditions</strong>. Other tasks, autogroups, cgroups, affinity,
+scheduling policy and VM overhead can change results.</p>
+<div class="pm-widget" data-pm="competition">
+ <h3>Approximate scheduling shares</h3>
+ <div class="pm-controls"><label>Task A nice <input data-field="a" type="range" min="-20" max="19" value="0"></label><label>Task B nice <input data-field="b" type="range" min="-20" max="19" value="10"></label></div>
+ <div class="pm-meter-label" data-value="a"></div><div class="pm-meter"><span data-bar="a"></span></div>
+ <div class="pm-meter-label" data-value="b"></div><div class="pm-meter"><span data-bar="b"></span></div>
+ <output class="pm-result" aria-live="polite"></output>
+ <p class="pm-muted">Simplified model using Linux nice-to-weight values, not a benchmark or guaranteed allocation.</p>
+</div>
+<p>The timeout prevents a workload from continuing indefinitely, and
+redirecting output avoids filling the terminal or disk. Never use an
+enormous <code>seq</code> range redirected into a real file just to
+generate load.</p>
+<p>References: <a
+href="https://man7.org/linux/man-pages/man7/sched.7.html">sched(7)</a>,
+<a
+href="https://www.gnu.org/software/coreutils/manual/html_node/nice-invocation.html">GNU
+nice</a>, <a
+href="https://man7.org/linux/man-pages/man1/renice.1.html">renice(1)</a>.</p>
+<h2 id="daemons-and-systemd-services">Daemons and systemd services</h2>
+<p>A daemon is a long-running process typically providing a service
+without direct terminal interaction. The letter d at the end of a name
+is a convention, not a definition. <code>sleep 300 &amp;</code> is a
+background job, not automatically a daemon.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Service/program</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>systemd</td>
+<td>System and service manager (usually PID 1)</td>
+</tr>
+<tr class="even">
+<td>crond</td>
+<td>Cron scheduling daemon</td>
+</tr>
+<tr class="odd">
+<td>sshd</td>
+<td>SSH server</td>
+</tr>
+<tr class="even">
+<td>httpd</td>
+<td>HTTP server</td>
+</tr>
+<tr class="odd">
+<td>systemd-journald</td>
+<td>System journal service</td>
+</tr>
+</tbody>
+</table>
+<p>A service manager tracks services through unit definitions,
+dependencies, and control groups. A <strong>target</strong> groups units
+into a synchronization/boot goal (for example, multi-user.target).</p>
+<h3 id="installing-and-checking-cron-in-fedora">Installing and checking
+Cron in Fedora</h3>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rpm</span> <span class="at">-q</span> cronie</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dnf install cronie      <span class="co"># Only if missing and authorized</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> status crond</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl enable <span class="at">--now</span> crond</span></code></pre></div>
+<p>Cronie is the package/implementation; Cron is the scheduling
+mechanism; crond is the running daemon; crontab means the schedule and
+its management utility. systemd manages the service, and systemctl
+communicates with the manager.</p>
+<h3 id="start-is-not-enable">Start is not enable</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command (with sudo when required)</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>systemctl start crond</code></td>
+<td>Start now</td>
+</tr>
+<tr class="even">
+<td><code>systemctl stop crond</code></td>
+<td>Stop now</td>
+</tr>
+<tr class="odd">
+<td><code>systemctl enable crond</code></td>
+<td>Configure automatic startup via unit dependencies</td>
+</tr>
+<tr class="even">
+<td><code>systemctl disable crond</code></td>
+<td>Undo enablement; does not necessarily stop now</td>
+</tr>
+<tr class="odd">
+<td><code>systemctl restart crond</code></td>
+<td>Stop/start service</td>
+</tr>
+<tr class="even">
+<td><code>systemctl enable --now crond</code></td>
+<td>Enable and start</td>
+</tr>
+<tr class="odd">
+<td><code>systemctl disable --now crond</code></td>
+<td>Disable and stop</td>
+</tr>
+<tr class="even">
+<td><code>systemctl is-active crond</code></td>
+<td>Check current activation</td>
+</tr>
+<tr class="odd">
+<td><code>systemctl is-enabled crond</code></td>
+<td>Check enablement</td>
+</tr>
+</tbody>
+</table>
+<p>An enabled service may be stopped; a disabled service can be running.
+A normally enabled service starts during the appropriate boot target, so
+manual startup each time is unnecessary. Dependencies, failures, masking
+and configuration can affect actual behavior.</p>
+<div class="pm-widget" data-pm="service">
+ <h3>systemctl service lab</h3>
+ <p>Change current runtime state and boot enablement independently, then simulate a reboot.</p>
+ <div class="pm-pair"><div><small>Runtime state</small><strong data-value="active"></strong></div><div><small>Boot configuration</small><strong data-value="enabled"></strong></div></div>
+ <div class="pm-controls"><button data-action="start">start</button><button data-action="stop">stop</button><button data-action="enable">enable</button><button data-action="disable">disable</button><button data-action="bothon">enable --now</button><button data-action="bothoff">disable --now</button><button data-action="restart">restart</button><button data-action="reboot">Simulate reboot</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+<h3 id="interpret-systemctl-status">Interpret systemctl status</h3>
+<pre class="text"><code>crond.service - Command Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/crond.service; enabled; preset: enabled)
+     Active: active (running)
+   Main PID: 1459 (crond)
+      Tasks: 1
+     Memory: 984K
+        CPU: 26ms
+     CGroup: /system.slice/crond.service</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Loaded</td>
+<td>Unit definition loading and enablement information</td>
+</tr>
+<tr class="even">
+<td>Preset</td>
+<td>Default enablement policy, not necessarily current state</td>
+</tr>
+<tr class="odd">
+<td>Active</td>
+<td>Current service state</td>
+</tr>
+<tr class="even">
+<td>Main PID</td>
+<td>Principal process tracked for this service</td>
+</tr>
+<tr class="odd">
+<td>Tasks</td>
+<td>Tasks in the service control group</td>
+</tr>
+<tr class="even">
+<td>Memory</td>
+<td>Memory attributed to the service group (depending on
+accounting)</td>
+</tr>
+<tr class="odd">
+<td>CPU</td>
+<td>Accumulated CPU accounting</td>
+</tr>
+<tr class="even">
+<td>CGroup</td>
+<td>Kernel resource-control group associated with the unit</td>
+</tr>
+<tr class="odd">
+<td>Invocation</td>
+<td>Unique identifier for a particular activation cycle</td>
+</tr>
+<tr class="even">
+<td>Drop-In</td>
+<td>Additional unit configuration files</td>
+</tr>
+</tbody>
+</table>
+<p>Messages such as <code>Started crond.service</code> and
+<code>Stopped crond.service</code> are journal records. Inspect them
+with:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">journalctl</span> <span class="at">-u</span> crond</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="ex">journalctl</span> <span class="at">-u</span> crond <span class="at">-f</span></span></code></pre></div>
+<p>Use Ctrl+C to exit the live journal follow.</p>
+<h3 id="why-does-enable-create-a-symbolic-link">Why does enable create a
+symbolic link?</h3>
+<p>The packaged unit on Fedora commonly resides at
+<code>/usr/lib/systemd/system/crond.service</code>. Its install metadata
+may contain:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[Install]</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="dt">WantedBy</span><span class="ot">=</span><span class="st">multi-user.target</span></span></code></pre></div>
+<p>Enabling it creates a link that represents a wanted dependency under
+the target’s wants directory:</p>
+<div class="pm-diagram">
+ <div class="pm-band pm-light">/etc/systemd/system/multi-user.target.wants/crond.service</div>
+ <div class="pm-down">↓ symbolic link to ↓</div>
+ <div class="pm-band">/usr/lib/systemd/system/crond.service</div>
+ <p class="pm-muted">When multi-user.target is activated, the installed wants relationship requests activation of the service. The unit definition remains in its original location.</p>
+</div>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> cat crond</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> /etc/systemd/system/multi-user.target.wants/crond.service</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">readlink</span> <span class="at">-f</span> /etc/systemd/system/multi-user.target.wants/crond.service</span></code></pre></div>
+<p>Disabling removes enablement links as appropriate, without
+uninstalling the program or deleting the packaged unit. It does not
+necessarily stop a service already running. A symbolic link here
+represents configuration, not just a convenient shortcut. The exact
+target and path come from the installed unit.</p>
+<p>References: <a
+href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemctl</a>,
+<a
+href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html">systemd.unit</a>,
+<a
+href="https://www.freedesktop.org/software/systemd/man/latest/journalctl.html">journalctl</a>.</p>
+<h2 id="periodic-scheduling-with-cron">Periodic scheduling with
+Cron</h2>
+<p>Cron is appropriate for jobs that should run at specific calendar
+times, for example a backup every evening. On a conventional Cronie
+setup, crond monitors schedules without opening a graphical
+terminal.</p>
+<h3 id="user-crontab-syntax">User crontab syntax</h3>
+<pre class="text"><code>minute hour day-of-month month day-of-week command</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Minute</td>
+<td>0–59</td>
+</tr>
+<tr class="even">
+<td>Hour</td>
+<td>0–23</td>
+</tr>
+<tr class="odd">
+<td>Day of month</td>
+<td>1–31 (valid dates only)</td>
+</tr>
+<tr class="even">
+<td>Month</td>
+<td>1–12, or supported names</td>
+</tr>
+<tr class="odd">
+<td>Day of week</td>
+<td>0–7, Sunday is 0 or 7</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Day</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sunday</td>
+<td>0 or 7</td>
+</tr>
+<tr class="even">
+<td>Monday</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Tuesday</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>Wednesday</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>Thursday</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>Friday</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>Saturday</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>An asterisk means all valid values; commas specify a list; a hyphen
+defines a range; slash specifies a step within a field. Steps are
+calendar-field steps, not arbitrary elapsed timers.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Expression</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>* * * * *</code></td>
+<td>Every minute</td>
+</tr>
+<tr class="even">
+<td><code>2 * * * *</code></td>
+<td>At minute 2 of every hour</td>
+</tr>
+<tr class="odd">
+<td><code>*/5 * * * *</code></td>
+<td>Every 5 minutes</td>
+</tr>
+<tr class="even">
+<td><code>3,5 * * * *</code></td>
+<td>At minutes 3 and 5 of each hour</td>
+</tr>
+<tr class="odd">
+<td><code>0 */2 * * *</code></td>
+<td>At even-numbered hours, minute 0</td>
+</tr>
+<tr class="even">
+<td><code>0 9 * * *</code></td>
+<td>Every day at 09:00</td>
+</tr>
+<tr class="odd">
+<td><code>0 9,17 * * *</code></td>
+<td>Daily at 09:00 and 17:00</td>
+</tr>
+<tr class="even">
+<td><code>0 9 * * 1-5</code></td>
+<td>Monday–Friday at 09:00</td>
+</tr>
+<tr class="odd">
+<td><code>5 4 * * 2</code></td>
+<td>Every Tuesday at 04:05</td>
+</tr>
+<tr class="even">
+<td><code>30 21 * * 0,4</code></td>
+<td>Sunday and Thursday at 21:30</td>
+</tr>
+<tr class="odd">
+<td><code>0 12 15 * *</code></td>
+<td>Fifteenth day of each month at noon</td>
+</tr>
+<tr class="even">
+<td><code>0 12 11 9 *</code></td>
+<td>September 11 at noon each year</td>
+</tr>
+<tr class="odd">
+<td><code>0 0 1 1 *</code></td>
+<td>January 1 at midnight</td>
+</tr>
+</tbody>
+</table>
+<div class="preview-callout callout-important"><strong class="callout-title">The calendar-day OR rule</strong>
+<p>With conventional Cronie syntax, if both the day-of-month and
+day-of-week fields are restricted, a match on either is sufficient
+(other fields must still match). For example, <code>3 10 15 2,3 7</code>
+means 10:03 in February or March, on the 15th <strong>or</strong> on
+Sundays, not only a Sunday falling on the 15th.</p>
+</div>
+<p>If the intended task should run on September 11 only when it is
+Tuesday, Friday, or Sunday, use a shell check; do not rely on the two
+restricted fields as AND.</p>
+<pre class="cron"><code>12 4 11 9 * case &quot;$(date +\%u)&quot; in 2|5|7) /path/to/seq ;; esac</code></pre>
+<p>The path is a placeholder for an actual executable or script, not
+necessarily the GNU seq command. Cron treats unescaped percent signs
+specially even in quoted command text, so use <code>\%</code> when the
+literal percent is needed. <code>date +%u</code> uses 1=Monday through
+7=Sunday. The crontab schedule recurs annually, not just once. For a
+one-time job, consider a suitable one-time scheduling mechanism such as
+<code>at</code> if installed.</p>
+<div class="pm-widget" data-pm="cron">
+ <h3>Build and test a cron expression</h3>
+ <p>Enter numeric values, wildcards, comma-lists, ranges or steps. Pick a local date and time to test whether the job matches, including the day-of-month/day-of-week OR rule.</p>
+ <div class="pm-cron-inputs">
+   <label>Minute<input data-field="minute" value="30"></label><label>Hour<input data-field="hour" value="21"></label><label>Day<input data-field="day" value="*"></label><label>Month<input data-field="month" value="*"></label><label>Weekday<input data-field="week" value="0,4"></label>
+ </div>
+ <label>Command<input data-field="command" value="/bin/bash /home/student/backup.sh"></label>
+ <div class="pm-controls"><button data-action="five">Every 5 minutes</button><button data-action="weekly">Sun/Thu 21:30</button><button data-action="or">Calendar OR example</button></div>
+ <label>Test local date and time <input data-field="date" type="datetime-local" value="2026-12-27T21:30"></label>
+ <pre class="pm-terminal" data-value="expression"></pre>
+ <output class="pm-result" aria-live="polite"></output><div class="pm-controls"><button data-action="copy">Copy entry</button></div><small data-value="copy-status" aria-live="polite"></small>
+</div>
+<p>The builder models numeric five-field schedules and ordinary calendar
+matching. It does not model time-zone transitions, special macros,
+environment variables, named days/months, all Cronie extension syntax,
+or daemon uptime. Check <code>man 5 crontab</code> for the installed
+implementation.</p>
+<h3 id="managing-schedules">Managing schedules</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>crontab -e</code></td>
+<td>Edit current user’s crontab</td>
+</tr>
+<tr class="even">
+<td><code>crontab -l</code></td>
+<td>List current user’s crontab</td>
+</tr>
+<tr class="odd">
+<td><code>sudo crontab -u student -l</code></td>
+<td>List another user’s crontab, when authorized</td>
+</tr>
+<tr class="even">
+<td><code>sudo crontab -u student -e</code></td>
+<td>Edit another user’s table, when authorized</td>
+</tr>
+<tr class="odd">
+<td><code>crontab -r</code></td>
+<td>Remove the entire current user’s table</td>
+</tr>
+<tr class="even">
+<td><code>crontab -i -r</code></td>
+<td>Prompt before removing the entire table</td>
+</tr>
+</tbody>
+</table>
+<p>Avoid deleting an entire table merely to remove a single task; edit
+its line instead. A user crontab has five time fields plus a command.
+System crontabs such as <code>/etc/crontab</code> and files in
+<code>/etc/cron.d</code> include a username field before the
+command.</p>
+<h3 id="system-wide-periodic-directories">System-wide periodic
+directories</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Typical role on a Cronie-based Linux system</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/etc/crontab</code></td>
+<td>System-wide crontab, with a username field</td>
+</tr>
+<tr class="even">
+<td><code>/etc/cron.d/</code></td>
+<td>Additional system crontabs, with username fields</td>
+</tr>
+<tr class="odd">
+<td><code>/etc/cron.hourly/</code></td>
+<td>Scripts run by a configured hourly wrapper</td>
+</tr>
+<tr class="even">
+<td><code>/etc/cron.daily/</code></td>
+<td>Daily scripts (often coordinated by Anacron)</td>
+</tr>
+<tr class="odd">
+<td><code>/etc/cron.weekly/</code></td>
+<td>Weekly scripts</td>
+</tr>
+<tr class="even">
+<td><code>/etc/cron.monthly/</code></td>
+<td>Monthly scripts</td>
+</tr>
+<tr class="odd">
+<td><code>/var/spool/cron/</code></td>
+<td>Typical Fedora/Cronie per-user crontab storage; use
+<code>crontab -e</code> instead of editing spool files directly</td>
+</tr>
+</tbody>
+</table>
+<p>These paths are conventions, not magic directories: a scheduler must
+be configured to invoke their scripts. Inspect the installed files to
+discover the actual arrangement. Cronie also supports shortcuts such as
+<code>@reboot</code>, <code>@daily</code>, <code>@weekly</code> and
+<code>@monthly</code>; for example,
+<code>@daily /home/student/backup.sh</code> is equivalent to a daily
+midnight entry in conventional Cronie. <code>@reboot</code> means when
+the cron daemon starts, not necessarily the instant the kernel
+boots.</p>
+<h3 id="a-safe-practical-experiment">A safe practical experiment</h3>
+<p>Create <code>$HOME/cron-test.sh</code>:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/date</span> <span class="op">&gt;&gt;</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/cron_test.log&quot;</span></span></code></pre></div>
+<p>Use <code>crontab -e</code> and add a line (substitute the actual
+absolute home path):</p>
+<pre class="cron"><code>* * * * * /bin/bash /home/student/cron-test.sh</code></pre>
+<p>Check <code>systemctl is-active crond</code>. After the next minute
+boundary or two, inspect <code>cat ~/cron_test.log</code>. Remove only
+the test entry when finished. Use absolute paths in jobs because their
+PATH and working environment can differ from interactive Bash; commands
+should not require an interactive password or terminal input. Redirect
+standard output and error if needed:</p>
+<pre class="cron"><code>0 9 * * * /bin/bash /home/student/backup.sh &gt;&gt; /home/student/backup.log 2&gt;&amp;1</code></pre>
+<p>A user crontab runs under that user’s identity, not automatically
+root. Authorized administrators can configure root’s crontab for tasks
+requiring root. Conventional Cron does not generally replay a task
+missed while the machine was off, although some implementations adjust
+certain clock changes. This limitation motivates Anacron.</p>
+<p>References: <a
+href="https://man7.org/linux/man-pages/man5/crontab.5.html">crontab(5)</a>,
+<a
+href="https://man7.org/linux/man-pages/man1/crontab.1.html">crontab(1)</a>,
+<a
+href="https://man7.org/linux/man-pages/man8/crond.8.html">crond(8)</a>.</p>
+<h2 id="anacron-overdue-periodic-tasks">Anacron: overdue periodic
+tasks</h2>
+<p>Anacron is a periodic scheduler for systems that are not continuously
+available. Its interval is expressed in days, rather than precise hours
+and minutes. Unlike crond, Anacron is usually invoked, evaluates due
+work, executes appropriate jobs, and exits. A configured invoker (Cronie
+in the laboratory example) is needed.</p>
+<p>Suppose a conventional cron backup is scheduled at 09:00, but the VM
+is switched off until 11:00. The particular 09:00 cron run will normally
+be missed. A daily Anacron backup can run once later when invoked and
+permitted by its configuration. It does not guarantee immediate
+execution at boot.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Cron</th>
+<th>Anacron</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Schedule</td>
+<td>Calendar times</td>
+<td>Period in days or monthly macro</td>
+</tr>
+<tr class="even">
+<td>Minimum typical interval</td>
+<td>Minute</td>
+<td>Day</td>
+</tr>
+<tr class="odd">
+<td>Missed job while computer off</td>
+<td>Usually skipped</td>
+<td>Due periodic work can run later</td>
+</tr>
+<tr class="even">
+<td>Long-running daemon</td>
+<td>crond</td>
+<td>Normally invoked on demand</td>
+</tr>
+<tr class="odd">
+<td>Per-job date record</td>
+<td>Not required in this form</td>
+<td>Timestamp file</td>
+</tr>
+<tr class="even">
+<td>Delays</td>
+<td>Scheduled minute</td>
+<td>Base delay and configured random delay</td>
+</tr>
+<tr class="odd">
+<td>Configuration</td>
+<td>User/system crontabs</td>
+<td>/etc/anacrontab</td>
+</tr>
+<tr class="even">
+<td>Useful for</td>
+<td>Precise calendar schedules, usually-on systems</td>
+<td>Daily/weekly/monthly maintenance on intermittently available
+machines</td>
+</tr>
+</tbody>
+</table>
+<h3 id="timestamps-are-not-process-checkpoints">Timestamps are not
+process checkpoints</h3>
+<p>Anacron normally stores per-job dates under
+<code>/var/spool/anacron/</code>. A lab system may have
+<code>cron.daily</code>, <code>cron.weekly</code> and
+<code>cron.monthly</code> files.</p>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ls <span class="at">-l</span> /var/spool/anacron/</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cat /var/spool/anacron/cron.daily</span></code></pre></div>
+<p>Example stored date: <code>20261226</code> (YYYYMMDD). Anacron checks
+whether a job is due by comparing date information against its
+configured interval. After a job finishes, Anacron records the date;
+this is not necessarily evidence that the command succeeded. An
+absent/overdue timestamp can make a job eligible. If power was off for
+five days, a daily job generally runs once, not five times.</p>
+<p>The timestamp is <strong>not</strong> a save of CPU registers, memory
+or execution progress. Anacron does not resume an interrupted backup
+from its previous instruction; it starts the defined command again, when
+due. Anacron is not a checkpoint/restart system. The job itself should
+handle incomplete work appropriately.</p>
+<h3 id="configuration-etcanacrontab">Configuration: /etc/anacrontab</h3>
+<p>Inspect, rather than assume, your installed configuration:</p>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /etc/anacrontab</span></code></pre></div>
+<p>A commonly shipped Cronie configuration (matching the Fedora
+laboratory example) is:</p>
+<pre class="text"><code>SHELL=/bin/sh
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=root
+RANDOM_DELAY=45
+START_HOURS_RANGE=3-22
+
+1         5   cron.daily    nice run-parts /etc/cron.daily
+7        25   cron.weekly   nice run-parts /etc/cron.weekly
+@monthly 45   cron.monthly  nice run-parts /etc/cron.monthly</code></pre>
+<p>Source: <a
+href="https://github.com/cronie-crond/cronie/blob/master/contrib/anacrontab">Cronie
+example anacrontab</a>. Distribution packages can differ.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SHELL</td>
+<td>Shell used for job commands</td>
+</tr>
+<tr class="even">
+<td>PATH</td>
+<td>Command search path</td>
+</tr>
+<tr class="odd">
+<td>MAILTO</td>
+<td>Recipient of job output if configured mail delivery is
+available</td>
+</tr>
+<tr class="even">
+<td>RANDOM_DELAY</td>
+<td>Maximum additional randomized delay, minutes</td>
+</tr>
+<tr class="odd">
+<td>START_HOURS_RANGE</td>
+<td>Allowed hour range for job scheduling</td>
+</tr>
+</tbody>
+</table>
+<p>Job format:
+<code>period-in-days delay-in-minutes job-identifier command</code>. For
+example, <code>1 5 mybackup /home/student/backup.sh</code> represents a
+daily eligible job with a five-minute base delay. A unique job
+identifier is used for logging and associated timestamp records. The
+macros <span class="citation" data-cites="daily">@daily</span> and <span
+class="citation" data-cites="weekly">@weekly</span> correspond to one
+and seven days; <span class="citation"
+data-cites="monthly">@monthly</span> follows the monthly rule rather
+than a constant 30 days.</p>
+<h3 id="base-delay-random-delay-and-allowed-hours">Base delay, random
+delay and allowed hours</h3>
+<p>A configured random delay of 45 minutes allows an added delay from
+zero to the configured maximum (subject to the implementation). The
+intended total is base + randomly selected addition.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Job</th>
+<th style="text-align: right;">Base (min)</th>
+<th style="text-align: right;">Max extra (min)</th>
+<th style="text-align: right;">Illustrative total range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cron.daily</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">5–50</td>
+</tr>
+<tr class="even">
+<td>cron.weekly</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">25–70</td>
+</tr>
+<tr class="odd">
+<td>cron.monthly</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">45–90</td>
+</tr>
+</tbody>
+</table>
+<p>Why randomize? Thousands of machines starting backups at the same
+time may overload a server; spreading start times reduces synchronized
+demand. Delay is not caused by the timestamp file.
+<code>START_HOURS_RANGE=3-22</code> permits starting jobs in the
+03-through-22 hour window according to Cronie configuration; if the
+permitted window is missed, the job may be deferred to another day. It
+is not a promise that Anacron runs continuously during the interval.</p>
+<div class="pm-widget" data-pm="anacron">
+ <h3>Missed-job and delay simulator</h3>
+ <p>Choose the elapsed whole days since the last recorded finish, configured period, invocation time and a simulated random offset.</p>
+ <div class="pm-controls"><label>Days elapsed <input data-field="elapsed" type="number" min="0" max="365" value="5"></label><label>Period (days) <input data-field="period" type="number" min="1" max="365" value="1"></label><label>Base delay <select data-field="base"><option value="5">5 min (daily)</option><option value="25">25 min (weekly)</option><option value="45">45 min (monthly example)</option><option value="0">0 min</option></select></label><label>Invocation <input data-field="time" type="time" value="10:00"></label></div>
+ <label>Simulated random offset (0–45 min) <input data-field="random" type="range" min="0" max="45" value="20"></label>
+ <div class="pm-pair"><div><small>Base + random</small><strong data-value="delay"></strong></div><div><small>Illustrative planned start</small><strong data-value="start"></strong></div></div>
+ <output class="pm-result" aria-live="polite"></output>
+ <p class="pm-muted">Uses whole-day periods and a simplified 03:00–22:59 start window. Does not model @monthly calendar eligibility, invocation conditions, locking or serialization; these can defer execution further.</p>
+</div>
+<h3 id="run-parts-and-nice">run-parts and nice</h3>
+<p><code>run-parts /etc/cron.daily</code> runs eligible scripts in that
+directory according to its local implementation’s rules (including
+filename and executability checks).
+<code>nice run-parts /etc/cron.daily</code> starts that command with a
+default +10 niceness adjustment, reducing its relative CPU scheduling
+weight. Descendants normally inherit the nice value. Scheduled jobs can
+therefore operate without unnecessarily competing with interactive
+tasks.</p>
+<h3 id="how-cron-and-anacron-are-connected-on-the-lab-system">How Cron
+and Anacron are connected on the lab system</h3>
+<p>Cronie provides a common integration pattern. In
+<code>/etc/cron.d/0hourly</code>, the system entry may be:</p>
+<pre class="cron"><code>01 * * * * root run-parts /etc/cron.hourly</code></pre>
+<p>Source: <a
+href="https://github.com/cronie-crond/cronie/blob/master/contrib/0hourly">Cronie
+0hourly example</a>. It runs eligible hourly scripts as root at minute
+1. Among them is often <code>/etc/cron.hourly/0anacron</code>, which
+decides whether to invoke Anacron.</p>
+<div class="pm-diagram">
+ <div class="pm-band">systemd → crond (service)</div><div class="pm-down">↓ every hour, minute 1 ↓</div>
+ <div class="pm-band pm-light">/etc/cron.d/0hourly → run-parts /etc/cron.hourly</div><div class="pm-down">↓</div>
+ <div class="pm-band pm-light">0anacron → check conditions → invoke anacron</div><div class="pm-down">↓</div>
+ <div class="pm-band">/etc/anacrontab + /var/spool/anacron timestamps</div><div class="pm-down">↓ due jobs ↓</div>
+ <div class="pm-flow"><span>cron.daily</span><span>cron.weekly</span><span>cron.monthly</span></div>
+</div>
+<p>Cron calls Anacron in this arrangement, not the reverse. It gives
+Anacron regular opportunities to evaluate its day-based schedule, not
+minute-based scheduling semantics. Other distributions may use boot-time
+invocation or systemd timers.</p>
+<p>Inspect the wrapper:</p>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /etc/cron.d/0hourly</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /etc/cron.hourly/0anacron</span></code></pre></div>
+<p>A simplified equivalent of the date-check portion is:</p>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="va">day</span><span class="op">=</span><span class="st">&quot;&quot;</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">test</span> <span class="at">-r</span> /var/spool/anacron/cron.daily<span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">day</span><span class="op">=</span><span class="va">$(</span><span class="fu">cat</span> /var/spool/anacron/cron.daily<span class="va">)</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">date</span> +%Y%m%d<span class="va">)</span><span class="st">&quot;</span> <span class="ot">=</span> <span class="st">&quot;</span><span class="va">$day</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 0</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Remaining invocation and power-policy checks depend on the installed script.</span></span></code></pre></div>
+<p><code>test -r</code> checks readability. Command substitution stores
+the date; historical wrappers may use backticks instead of the clearer
+<code>$(...)</code> syntax. If the daily timestamp already matches
+today, the wrapper may exit successfully without invoking Anacron again.
+Some versions also check AC/battery power policy and skip invocation on
+battery. Look at the actual installed wrapper rather than treating its
+conditions as universal.</p>
+<h3 id="run-an-isolated-anacron-lab">Run an isolated Anacron lab</h3>
+<p>Check package availability: <code>rpm -q cronie-anacron</code>. If
+missing, on an authorized Fedora lab VM install it using
+<code>sudo dnf install cronie-anacron</code>.</p>
+<p>Instead of editing the system’s real daily jobs for a first
+experiment, create a temporary configuration and separate timestamp
+spool. Use the local Anacron man page to confirm these options.</p>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="va">lab</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">/spool&quot;</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;1 0 labtest /usr/bin/date &gt;&gt; &quot;%s/test.log&quot;\n&#39;</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">&quot;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">/anacrontab&quot;</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="ex">anacron</span> <span class="at">-T</span> <span class="at">-t</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">/anacrontab&quot;</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="ex">anacron</span> <span class="at">-f</span> <span class="at">-n</span> <span class="at">-d</span> <span class="at">-t</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">/anacrontab&quot;</span> <span class="at">-S</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">/spool&quot;</span> labtest</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">/test.log&quot;</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="st">&quot;</span><span class="va">$lab</span><span class="st">/spool/labtest&quot;</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>-T</code></td>
+<td>Test Anacron configuration</td>
+</tr>
+<tr class="even">
+<td><code>-t FILE</code></td>
+<td>Use an alternate configuration file</td>
+</tr>
+<tr class="odd">
+<td><code>-S DIR</code></td>
+<td>Use an alternate timestamp directory</td>
+</tr>
+<tr class="even">
+<td><code>-f</code></td>
+<td>Force selected jobs regardless of timestamps</td>
+</tr>
+<tr class="odd">
+<td><code>-n</code></td>
+<td>Ignore configured delays; also implies serialized execution</td>
+</tr>
+<tr class="even">
+<td><code>-d</code></td>
+<td>Keep Anacron in foreground for inspection</td>
+</tr>
+<tr class="odd">
+<td><code>-s</code></td>
+<td>Serialize jobs</td>
+</tr>
+<tr class="even">
+<td><code>-u</code></td>
+<td>Update timestamps without running commands (avoid unless
+intentional)</td>
+</tr>
+</tbody>
+</table>
+<p>Try again without <code>-f</code>: today’s timestamp normally makes
+the job not due. If your installation requires elevated privileges or a
+mail service, consult your instructor; package/permission behavior
+varies. The temporary configuration isolates the experiment from the
+real system jobs.</p>
+<p>For an authorized system-level demonstration, adding
+<code>1 0 labtest /usr/bin/date &gt;&gt; /var/tmp/anacron-test.log</code>
+to <code>/etc/anacrontab</code> with <code>sudo vi</code>, validating
+with <code>sudo anacron -T</code>, and executing
+<code>sudo anacron -f -n -d labtest</code> demonstrates the default
+timestamp path. Remove only the test line afterward. Do not force every
+system job or modify timestamps just to make production maintenance
+run.</p>
+<p>References: <a
+href="https://man7.org/linux/man-pages/man8/anacron.8%40%40cronie.html">anacron(8),
+Cronie</a>, <a
+href="https://man7.org/linux/man-pages/man5/anacrontab.5%40%40cronie.html">anacrontab(5),
+Cronie</a>, <a href="https://github.com/cronie-crond/cronie">Cronie
+upstream</a>.</p>
+<h2 id="integrated-laboratory-exercises">Integrated laboratory
+exercises</h2>
+<h3 id="task-1-discover-the-process-hierarchy">Task 1 — Discover the
+process hierarchy</h3>
+<p>Open two terminal tabs. In the first, display its PID and start a
+300-second background job. Capture its PID. In the second, find Bash
+instances and identify the child and its parent using ps and pstree.
+Explain why multiple PIDs may match Bash.</p>
+<details class="preview-callout callout-tip"><summary>Model solution</summary>
+<p>Terminal 1:</p>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$$</span><span class="st">&quot;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300 <span class="kw">&amp;</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="va">child</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$child</span><span class="st">&quot;</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a><span class="bu">jobs</span> <span class="at">-l</span></span></code></pre></div>
+<p>Terminal 2:</p>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pgrep</span> <span class="at">-a</span> <span class="at">-x</span> bash</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-C</span> bash <span class="at">-o</span> pid,ppid,user,tty,cmd</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-C</span> sleep <span class="at">-o</span> pid,ppid,stat,etime,time,cmd</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">pstree</span> <span class="at">-p</span></span></code></pre></div>
+<p>Match the captured child PID and parent. In Terminal 1 clean up with
+<code>kill "$child"</code>. Distinct PID values show separate executing
+instances.</p>
+</details>
+<h3 id="task-2-observe-states-and-signals">Task 2 — Observe states and
+signals</h3>
+<p>Start sleep. Suspend it with Ctrl+Z, display the stopped job,
+continue it with bg, return it to the foreground, and interrupt it with
+Ctrl+C. Explain STAT and exit status.</p>
+<details class="preview-callout callout-tip"><summary>Model solution</summary>
+<p>In the same interactive shell, enter <code>sleep 300</code>, press
+Ctrl+Z, then run:</p>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="bu">jobs</span> <span class="at">-l</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-C</span> sleep <span class="at">-o</span> pid,stat,comm</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="bu">bg</span> %1  <span class="co"># use the actual job number</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="bu">jobs</span> <span class="at">-l</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="bu">fg</span> %1</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Press Ctrl+C, then:</span></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div>
+<p>The stopped task is T. The resumed sleep typically becomes S. SIGINT
+ordinarily terminates it and Bash reports 130.</p>
+</details>
+<h3 id="task-3-change-scheduling-preference">Task 3 — Change scheduling
+preference</h3>
+<p>Start a process with nice +5, verify NI, set its NI to 15, and
+explain why returning to 0 can be denied.</p>
+<details class="preview-callout callout-tip"><summary>Model solution</summary>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nice</span> <span class="at">-n</span> 5 sleep 300 <span class="kw">&amp;</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="va">child</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$child</span><span class="st">&quot;</span> <span class="at">-o</span> pid,ni,comm</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="ex">renice</span> 15 <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$child</span><span class="st">&quot;</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$child</span><span class="st">&quot;</span> <span class="at">-o</span> pid,ni,comm</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="bu">kill</span> <span class="st">&quot;</span><span class="va">$child</span><span class="st">&quot;</span></span></code></pre></div>
+<p>With parent NI 0, the first nice is 5. The change to 15 lowers
+preference. Decreasing nice again would increase scheduling preference,
+normally requiring suitable permission or resource limits.</p>
+</details>
+<h3 id="task-4-system-monitoring-report">Task 4 — System monitoring
+report</h3>
+<p>Create a script that displays the date, effective username, shell PID
+and PPID, visible process count, top five processes by lifetime CPU
+percentage, and root filesystem usage. Run in foreground and background,
+test its status, then schedule it every five minutes with logging.</p>
+<details class="preview-callout callout-tip"><summary>Model solution</summary>
+<p>Save as <code>system-report.sh</code>:</p>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-o</span> pipefail</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;=== System report ===\n&#39;</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="fu">date</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;User: %s\nPID: %s\nPPID: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">whoami</span><span class="va">)</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$$</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$PPID</span><span class="st">&quot;</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;Process count: %s\n&#39;</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">ps</span> <span class="at">-e</span> <span class="at">--no-headers</span> <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;Top five processes by lifetime CPU percentage:\n&#39;</span></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-eo</span> pid,comm,%cpu <span class="at">--sort</span><span class="op">=</span>-%cpu <span class="kw">|</span> <span class="fu">sed</span> <span class="at">-n</span> <span class="st">&#39;1,6p&#39;</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;Root filesystem:\n&#39;</span></span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> /</span></code></pre></div>
+<p>The header plus five process rows are shown; ps reports CPU
+percentages over lifetimes, not the same interval as top. The count is
+only for visible processes at the snapshot moment.</p>
+<div class="sourceCode" id="cb47"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> system-report.sh</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> system-report.sh <span class="op">&gt;</span> report.log <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">&amp;</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="va">child</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="bu">wait</span> <span class="st">&quot;</span><span class="va">$child</span><span class="st">&quot;</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div>
+<p>Use <code>crontab -e</code>, replacing the home path:</p>
+<pre class="cron"><code>*/5 * * * * /bin/bash /home/student/system-report.sh &gt;&gt; /home/student/report.log 2&gt;&amp;1</code></pre>
+<p>Verify logs, then remove the test schedule.</p>
+</details>
+<h3 id="task-5-compare-cron-and-anacron">Task 5 — Compare Cron and
+Anacron</h3>
+<p>Schedule a backup at 09:00 each day in Cron. Express a daily periodic
+backup in Anacron with a 5-minute base delay. Explain a five-day
+shutdown, random delay and allowed windows.</p>
+<details class="preview-callout callout-tip"><summary>Model solution</summary>
+<p>User crontab:</p>
+<pre class="cron"><code>0 9 * * * /bin/bash /home/student/backup.sh</code></pre>
+<p>Anacrontab (typically system-level; only authorized paths):</p>
+<pre class="text"><code>1 5 student-backup /bin/bash /home/student/backup.sh</code></pre>
+<p>Conventional Cron misses absent scheduled times. Anacron runs overdue
+work once when invoked and permitted; it does not recreate all five
+missed daily instances. With a 45-minute random limit, eligible
+execution may be delayed 5–50 minutes before other constraints. The
+Anacron command’s execution identity depends on who invokes it.</p>
+</details>
+<h2 id="knowledge-check">Knowledge check</h2>
+<div class="pm-widget" data-pm="quiz">
+ <h3>Check your understanding</h3>
+ <div class="pm-quiz-content"></div>
+ <div class="pm-controls"><button data-action="check">Check answer</button><button data-action="next">Next question</button><button data-action="reset">Restart</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+<h2 id="quick-reference-and-common-misconceptions">Quick reference and
+common misconceptions</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Claim</th>
+<th>Correct explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A PPID communicates with the kernel.</td>
+<td>It is an identifier; processes request kernel services through
+system calls.</td>
+</tr>
+<tr class="even">
+<td>A child cannot exceed the parent’s memory size.</td>
+<td>Each address space may grow independently within limits.</td>
+</tr>
+<tr class="odd">
+<td>Copy-on-write means every page is immediately copied.</td>
+<td>Private pages can remain shared until a write requires a private
+copy.</td>
+</tr>
+<tr class="even">
+<td>Scheduler manages every aspect of processes.</td>
+<td>It primarily chooses runnable tasks for CPU time.</td>
+</tr>
+<tr class="odd">
+<td>PID 1 is the first process in Bash.</td>
+<td>It is typically the initial user-space process of the
+system/namespace.</td>
+</tr>
+<tr class="even">
+<td>ps lists only foreground processes.</td>
+<td>Its selection depends on user, terminal and options, not foreground
+state alone.</td>
+</tr>
+<tr class="odd">
+<td>TIME is elapsed age.</td>
+<td>TIME is CPU time; ETIME measures elapsed age.</td>
+</tr>
+<tr class="even">
+<td>Low free RAM always means RAM is exhausted.</td>
+<td>Linux caches files; examine available memory and actual
+pressure.</td>
+</tr>
+<tr class="odd">
+<td>A high nice number means high CPU priority.</td>
+<td>The opposite generally holds for normal scheduling.</td>
+</tr>
+<tr class="even">
+<td>Ctrl+Z kills a process.</td>
+<td>It normally suspends the foreground group.</td>
+</tr>
+<tr class="odd">
+<td>kill always terminates.</td>
+<td>It sends a specified signal.</td>
+</tr>
+<tr class="even">
+<td>Every background process is a daemon.</td>
+<td>Daemons provide services; background is a job-control
+relationship.</td>
+</tr>
+<tr class="odd">
+<td>enable is the same as start.</td>
+<td>Boot dependency configuration differs from current runtime
+state.</td>
+</tr>
+<tr class="even">
+<td>127 means syntax error.</td>
+<td>It normally means command not found.</td>
+</tr>
+<tr class="odd">
+<td>Cron combines both restricted day fields with AND.</td>
+<td>Conventional Cronie uses OR for these fields.</td>
+</tr>
+<tr class="even">
+<td>Anacron resumes process memory after shutdown.</td>
+<td>It stores job dates and reruns eligible commands.</td>
+</tr>
+<tr class="odd">
+<td>Anacron launches Cron hourly.</td>
+<td>In the demonstrated Cronie setup, Cron invokes Anacron through
+0anacron.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="references-and-manual-page-study">References and manual-page
+study</h3>
+<p>As you experiment, consult <code>man ps</code>, <code>man top</code>,
+<code>man 7 signal</code>, <code>man nice</code>,
+<code>man renice</code>, <code>man systemctl</code>,
+<code>man 5 crontab</code>, <code>man anacron</code> and
+<code>man 5 anacrontab</code>. The official documentation linked
+throughout the chapter explains version-dependent options and
+limitations.</p>
+<script>
+/* Browser-only learning activities: never run system commands. */
+(() => {
+  'use strict';
+  const q = (w,s) => w.querySelector(s);
+  const qa = (w,s) => [...w.querySelectorAll(s)];
+  const value = (w,k) => q(w,'[data-field="'+k+'"]').value;
+  const display = (w,k,t) => { q(w,'[data-value="'+k+'"]').textContent = t; };
+  const result = (w,t) => { q(w,'.pm-result').textContent=t; };
+  const controls = (w,handler) => w.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&w.contains(b))handler(b.dataset.action);});
+  const change = (w,handler) => {w.addEventListener('input',handler); w.addEventListener('change',handler);};
+  const setBar = (w,k,p) => {q(w,'[data-bar="'+k+'"]').style.width=Math.max(0,Math.min(100,p))+'%';};
+  const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt!==undefined)a.textContent=txt;if(cls)a.className=cls;return a;};
+  const activities = {
+    tree(w) {
+      const nodes={1:['systemd',0,'Initial user-space process; service manager.'],1459:['crond',1,'Daemon managing calendar schedules.'],1800:['terminal',1,'Illustrative terminal/session parent (intermediate processes omitted).'],2000:['bash',1800,'Interactive shell in this terminal.'],2001:['sleep',2000,'Child command started by Bash.'],2002:['bash',2000,'Nested shell started from the parent Bash.'],1900:['sshd',1,'SSH service.']};
+      qa(w,'[data-node]').forEach(b=>b.addEventListener('click',()=>{qa(w,'[data-node]').forEach(a=>a.setAttribute('aria-pressed',String(a===b)));const n=nodes[b.dataset.node];result(w,n[0]+' · PID '+b.dataset.node+' · PPID '+n[1]+'. '+n[2]);}));
+    },
+    cow(w) {
+      let step=0;
+      const render=()=>{
+        const host=q(w,'.pm-cow');host.replaceChildren();
+        const row=el('div',undefined,'pm-cow-row'); 
+        ['Parent','Child'].forEach((name,i)=>{
+          const col=el('div',undefined,'pm-cow-col');col.append(el('strong',name));
+          if(i===1&&step===0){col.append(el('p','Not created'));} else for(const p of ['A','B','C']) {
+            const mapped=i===1&&step===2&&p==='B'?'B′':p;
+            const card=el('span','Virtual '+p+' → '+mapped,'pm-page'+(mapped==='B′'?' copied':''));
+            col.append(card);
+          } row.append(col);
+        });host.append(row,el('div','Physical RAM','pm-cow-caption'));
+        const ram=el('div',undefined,'pm-cow-ram');
+        for(const p of ['A','B','C','B′']) ram.append(el('span',p==='B′'&&step!==2?'Free':p,'pm-page'+(p==='B′'&&step===2?' copied':p==='B′'?' free':'')));
+        host.append(ram);
+        result(w,step===0?'Before fork: three physical pages used by the parent.':step===1?'After fork: both processes map the same three physical pages. Private inherited pages are write-protected for COW.':'After the child writes: four physical pages. Parent B is unchanged, child B′ is its private copy.');
+        q(w,'[data-action="write"]').disabled=step!==1;
+      };
+      controls(w,a=>{step=a==='reset'?0:a==='fork'?1:2;render();});render();
+    },
+    ps(w) {
+      const data=[
+        {uid:'root',pid:'1',ppid:'0',cpu:'0.1',mem:'0.8',vsz:'40460',rss:'32564',tty:'?',stat:'Ss',start:'08:00',time:'0:01',comm:'systemd',cmd:'systemd'},
+        {uid:'student',pid:'2000',ppid:'1800',cpu:'0.0',mem:'0.1',vsz:'12340',rss:'4200',tty:'pts/0',stat:'Ss',start:'08:05',time:'0:00',comm:'bash',cmd:'bash'},
+        {uid:'student',pid:'4301',ppid:'2000',cpu:'0.0',mem:'0.0',vsz:'5400',rss:'1600',tty:'pts/0',stat:'S',start:'08:08',time:'0:00',comm:'sleep',cmd:'sleep 300'},
+        {uid:'student',pid:'4302',ppid:'2000',cpu:'0.0',mem:'0.1',vsz:'12000',rss:'4000',tty:'pts/0',stat:'T',start:'08:09',time:'0:00',comm:'vim',cmd:'vim report.txt'}];
+      const formats={ef:[['UID','uid'],['PID','pid'],['PPID','ppid'],['C',null],['STIME','start'],['TTY','tty'],['TIME','time'],['CMD','cmd']],aux:[['USER','uid'],['PID','pid'],['%CPU','cpu'],['%MEM','mem'],['VSZ','vsz'],['RSS','rss'],['TTY','tty'],['STAT','stat'],['START','start'],['TIME','time'],['COMMAND','cmd']],custom:[['PID','pid'],['PPID','ppid'],['STAT','stat'],['COMMAND','comm']]};
+      function render(){const f=value(w,'format'), pid=value(w,'pid'), cols=formats[f];const header=el('tr');cols.forEach(c=>header.append(el('th',c[0])));q(w,'thead').replaceChildren(header);const body=q(w,'tbody');body.replaceChildren();const list=data.filter(d=>pid==='all'||d.pid===pid);
+        list.forEach(d=>{const row=el('tr');cols.forEach(c=>row.append(el('td',c[1]?d[c[1]]:'0')));body.append(row);});
+        result(w,(pid==='all'?'Four selected sample processes. ':'PID '+pid+' selected. ')+(f==='aux'?'Resource-oriented format: VSZ and RSS are in KiB.':f==='ef'?'Full format: observe the parent IDs.':'Custom format: inspect STAT and the command name.'));
+      }change(w,render);render();
+    },
+    memory(w) {
+      function render(){const v=Number(value(w,'virt')),r=Number(value(w,'res')),s=Number(value(w,'shr'));if(!(v>0&&r>=0&&r<=v&&s>=0&&s<=r)){result(w,'Enter valid values: 0 ≤ SHR ≤ RES ≤ VIRT, with VIRT greater than 0.');['virt','res','shr'].forEach(k=>{display(w,k,'—');setBar(w,k,0);});return;}
+        [['virt',v],['res',r],['shr',s]].forEach(([k,n])=>{display(w,k,n.toLocaleString('en-US')+' MiB');setBar(w,k,100*n/v);});
+        result(w,'Resident portion: '+(100*r/v).toFixed(2)+'% of the virtual address space. SHR can be counted in multiple processes; it is not an additional amount to add to RES.');
+      }change(w,render);render();
+    },
+    args(w) {
+      function render(a){const list=a==='star'?['Linux Lab Fedora']:['Linux Lab','Fedora'];q(w,'.pm-args').replaceChildren(...list.map(x=>el('span',x,'pm-page')));result(w,list.length+' loop iteration'+(list.length===1?'':'s')+'. '+(a==='star'?'One joined word when quoted with "$*".':'Separate original words when quoted with "$@".'));}
+      controls(w,render);render('at');
+    },
+    jobs(w) {
+      let state='ready';let log=['student@fedora:~$'];let last='Ready. Start an example job.';
+      function render(){q(w,'pre').textContent=log.slice(-12).join('\n');result(w,last);const map={fgstart:['ready','end'],bgstart:['ready','end'],stop:['fg'],bg:['stopped'],fg:['stopped','bg'],int:['fg'],list:['ready','bg','stopped','end'],reset:['ready','fg','bg','stopped','end']};qa(w,'[data-action]').forEach(b=>{b.disabled=!map[b.dataset.action].includes(state);});}
+      controls(w,a=>{switch(a){case 'fgstart':state='fg';log.push('$ sleep 300');last='Foreground group owns terminal. The shell waits.';break;case 'bgstart':state='bg';log.push('$ sleep 300 &','[1] 4301','$');last='Background job; the shell can accept commands.';break;case 'stop':state='stopped';log.push('^Z','[1]+ Stopped sleep 300','$');last='SIGTSTP suspends the job; process still exists (T).';break;case 'bg':state='bg';log.push('$ bg %1','[1]+ sleep 300 &','$');last='Continued in background. Sleep usually waits (S).';break;case 'fg':state='fg';log.push('$ fg %1','sleep 300');last='The shell gives foreground terminal control to the job.';break;case 'int':state='end';log.push('^C','$');last='SIGINT terminates this example. Bash exit status: 130.';break;case 'list':log.push('$ jobs -l',...(state==='bg'?['[1]+ 4301 Running sleep 300 &']:state==='stopped'?['[1]+ 4301 Stopped sleep 300']:[]),'$');last='jobs lists this shell’s jobs; Running in job control does not imply CPU state R.';break;case 'reset':state='ready';log=['student@fedora:~$'];last='Ready.';break;}render();});render();
+    },
+    signals(w) {
+      let state='active',last='The process is active; it may run or sleep.',pending=null;
+      function render(){q(w,'.pm-state-tag').textContent=state==='active'?'Active (R/S)':state==='stopped'?'Stopped (T)':'Terminated';q(w,'.pm-state-tag').dataset.state=state;q(w,'.pm-state-desc').textContent=pending?'Pending '+pending+' while stopped.':'';result(w,last);qa(w,'[data-action]').forEach(b=>b.disabled=state==='end'&&b.dataset.action!=='reset');}
+      controls(w,a=>{if(a==='reset'){state='active';pending=null;last='New illustrative process.';}else if(a==='STOP'||a==='TSTP'){state='stopped';last=a+' suspends execution; PID and memory remain.';}else if(a==='CONT'){if(pending){state='end';last='SIGCONT resumes the task; pending '+pending+' is delivered and terminates it.';pending=null;}else {state='active';last='SIGCONT resumes a stopped task; it may become runnable or sleep.';}}else if(a==='KILL'){state='end';pending=null;last='SIGKILL forces termination without application cleanup (kernel still frees resources).';}else if(state==='stopped'){pending=a;last='In this model SIG'+a+' remains pending until the stopped task can act on it; try CONT or KILL.';}else{state='end';last='SIG'+a+' terminates this default-disposition process. A caught or ignored signal can behave differently in a real program.';}render();});render();
+    },
+    nice(w) {function render(){const n=Number(value(w,'nice'));display(w,'ni',n);display(w,'pr',20+n);result(w,n===0?'Default normal nice value.':n<0?'Higher relative CPU scheduling preference than NI 0.':'Lower relative CPU scheduling preference than NI 0.');display(w,'command','nice -n '+n+' sleep 300');}change(w,render);render();},
+    competition(w) {
+      const weights=[88761,71755,56483,46273,36291,29154,23254,18705,14949,11916,9548,7620,6100,4904,3906,3121,2501,1991,1586,1277,1024,820,655,526,423,335,272,215,172,137,110,87,70,56,45,36,29,23,18,15];
+      function render(){const a=Number(value(w,'a')),b=Number(value(w,'b')),x=weights[a+20],y=weights[b+20],p=100*x/(x+y);display(w,'a','Task A · NI '+a+' · '+p.toFixed(1)+'%');display(w,'b','Task B · NI '+b+' · '+(100-p).toFixed(1)+'%');setBar(w,'a',p);setBar(w,'b',100-p);result(w,'Weight A = '+x+', weight B = '+y+'. Share = task weight / combined weights.');}change(w,render);render();
+    },
+    service(w) {
+      let active=false,enabled=false,last='Example service initially stopped and disabled.';
+      function render(){display(w,'active',active?'active (running)':'inactive (dead)');display(w,'enabled',enabled?'enabled':'disabled');result(w,last+' '+(enabled?'Enablement link present in this model.':'Enablement link absent in this model.'));}
+      controls(w,a=>{switch(a){case 'start':active=true;last='Started now; enablement unchanged.';break;case 'stop':active=false;last='Stopped now; enablement unchanged.';break;case 'enable':enabled=true;last='Boot relationship configured; current runtime state unchanged.';break;case 'disable':enabled=false;last='Boot relationship removed; current runtime state unchanged.';break;case 'bothon':active=enabled=true;last='Enabled and started.';break;case 'bothoff':active=enabled=false;last='Disabled and stopped.';break;case 'restart':active=true;last='Restarted (or started if inactive); enablement unchanged.';break;case 'reboot':active=enabled;last='Reboot simulated; service starts if enabled and no other conditions prevent it.';break;}render();});render();
+    },
+    cron(w) {
+      const keys=['minute','hour','day','month','week'],bounds=[[0,59],[0,23],[1,31],[1,12],[0,7]];
+      // Numeric cron subset. A step must follow a star or range. A leading star
+      // is treated as wildcard for the day-field combination rule in Cronie.
+      function parse(s,min,max){const set=new Set();if(!s||/\s/.test(s))throw Error('Empty field or whitespace');for(const part of s.split(',')){const m=/^(\*|\d+-\d+|\d+)(?:\/(\d+))?$/.exec(part);if(!m)throw Error('Invalid field: '+s);const step=m[2]?Number(m[2]):1;if(step<1||!Number.isSafeInteger(step))throw Error('Invalid step');let a,b;if(m[1]==='*'){a=min;b=max;}else if(m[1].includes('-')){[a,b]=m[1].split('-').map(Number);}else{a=b=Number(m[1]);if(m[2])throw Error('Step needs a wildcard or range');}if(a<min||b>max||a>b)throw Error('Value out of range '+min+'–'+max);for(let k=a;k<=b;k+=step)set.add(k);}return set;}
+      function render(){const raw=keys.map(k=>value(w,k).trim()),cmd=value(w,'command');display(w,'expression',raw.join(' ')+' '+cmd);q(w,'[data-action="copy"]').disabled=true;try{const sets=raw.map((s,i)=>parse(s,...bounds[i]));if(!cmd.trim())throw Error('Enter the command.');const d=new Date(value(w,'date'));if(isNaN(d.getTime()))throw Error('Choose a test date/time.');const m=sets[0].has(d.getMinutes()),h=sets[1].has(d.getHours()),mo=sets[3].has(d.getMonth()+1),dom=sets[2].has(d.getDate()),dow=sets[4].has(d.getDay())||(d.getDay()===0&&sets[4].has(7));const dayRestricted=!raw[2].startsWith('*'), weekRestricted=!raw[4].startsWith('*');const both=dayRestricted&&weekRestricted;const dayMatch=both?dom||dow:dom&&dow;const match=m&&h&&mo&&dayMatch;
+        result(w,(match?'MATCH — ': 'NO MATCH — ')+'minute '+(m?'✓':'✗')+', hour '+(h?'✓':'✗')+', month '+(mo?'✓':'✗')+', day-of-month '+(dom?'✓':'✗')+', weekday '+(dow?'✓':'✗')+'. '+(both?'Both day fields restricted: OR.':'Calendar day test: AND when at least one begins with wildcard.'));q(w,'[data-action="copy"]').disabled=false;
+      }catch(e){result(w,e.message);}}
+      controls(w,a=>{const presets={five:['*/5','*','*','*','*'],weekly:['30','21','*','*','0,4'],or:['3','10','15','2,3','7']};if(a==='copy'){const t=q(w,'[data-value="expression"]').textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>display(w,'copy-status','Copied.')).catch(()=>display(w,'copy-status','Select the entry and copy it manually.'));}else display(w,'copy-status','Select the entry and copy it manually.');return;}keys.forEach((k,i)=>q(w,'[data-field="'+k+'"]').value=presets[a][i]);if(a==='or')q(w,'[data-field="date"]').value='2027-02-07T10:03';if(a==='weekly')q(w,'[data-field="date"]').value='2026-12-27T21:30';if(a==='five')q(w,'[data-field="date"]').value='2026-12-27T21:35';render();});change(w,render);render();
+    },
+    anacron(w) {
+      function render(){const elapsed=Number(value(w,'elapsed')),period=Number(value(w,'period')),base=Number(value(w,'base')),random=Number(value(w,'random')),time=value(w,'time');const [h,m]=time.split(':').map(Number),delay=base+random,total=h*60+m+delay;display(w,'delay',base+' + '+random+' = '+delay+' min');display(w,'start','—');if(!time||!Number.isInteger(elapsed)||elapsed<0||!Number.isInteger(period)||period<1){result(w,'Enter valid whole-day intervals and invocation time.');return;}if(elapsed<period){result(w,'Not due: only '+elapsed+' day(s) elapsed; '+period+' required.');return;}if(h<3||h>22||total>=23*60){result(w,'Due, but the simulated invocation/start falls outside the allowed window. Work may be deferred.');return;}display(w,'start',String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0'));result(w,'Due: run once after '+delay+' minute(s) if other conditions allow. It does not replay '+elapsed+' missed days or restore a previous process.');}change(w,render);render();
+    },
+    quiz(w) {
+      const questions=[
+        ['What does a PPID identify?',['A kernel API','The current parent process','The priority'],1,'PPID records parent identity; system calls provide kernel services.'],
+        ['What happens to PID after a successful execve()?',['It stays the same','It always doubles','It becomes 1'],0,'execve replaces the execution image in the existing process.'],
+        ['After fork, a private inherited page is written by the child. What does COW do?',['Copies every page eagerly','Keeps both processes forced to see the write','Creates a private copy of that page when needed'],2,'The kernel resolves the write fault and preserves isolation.'],
+        ['What does STAT = S mean?',['Stopped','Interruptible sleep','Zombie'],1,'S is waiting; T is stopped.'],
+        ['A task has existed for 5 minutes and consumed 2 seconds of CPU. Which field is approximately 5 minutes?',['TIME','ETIME','RSS'],1,'ETIME is wall-clock elapsed time; TIME is CPU time.'],
+        ['What does pgrep -x bash returning two PIDs indicate?',['Two exact-name matching processes','One process has two PIDs in the same namespace','One PID and its PPID'],0,'Inspect PPID and TTY to learn the relationships.'],
+        ['Which action suspends a foreground job by default?',['Ctrl+C','Ctrl+Z','SIGTERM'],1,'Ctrl+Z normally sends SIGTSTP.'],
+        ['Which action is generally preferred first for terminating a responsive process?',['SIGKILL','SIGSTOP','SIGTERM'],2,'SIGTERM can allow application cleanup.'],
+        ['A normal task moves from NI 0 to NI 10. What happens?',['Higher CPU scheduling weight','Lower CPU scheduling weight','Exactly 10% CPU'],1,'Higher nice generally lowers the relative scheduling weight.'],
+        ['Does systemctl enable alone start an inactive service?',['Always','Not necessarily; enable configures boot relationships','It always stops it'],1,'Use --now or start to activate now.'],
+        ['What does the enabled crond.service symlink in a .wants directory represent?',['A copy of the process memory','A kernel thread','A target dependency'],2,'The link participates in activation relationships.'],
+        ['Cron: 3 10 15 2,3 7. Which days match in February or March?',['Only Sundays on the 15th','The 15th OR Sundays','Every day'],1,'Both restricted day fields are ORed in conventional Cronie.'],
+        ['Anacron daily task is overdue by five days. How many instances does it normally run once eligible?',['One','Five','None automatically, even if invoked'],0,'Anacron catches up with one run, not every missed occurrence.'],
+        ['What do Anacron timestamp files store?',['CPU registers','Job date information','A backup archive'],1,'They record dates, not process execution state.'],
+        ['In the described Cronie integration, what invokes Anacron?',['Cron via hourly wrapper','Anacron starts crond','The terminal must always be opened'],0,'Cron executes the hourly scripts, including 0anacron when configured.']
+      ];
+      let index=0,score=0,answered=false;
+      function render(){const host=q(w,'.pm-quiz-content');host.replaceChildren();if(index===questions.length){host.append(el('h4','Completed: '+score+' / '+questions.length));q(w,'[data-action="check"]').disabled=true;q(w,'[data-action="next"]').disabled=true;result(w,'Review the sections corresponding to any missed questions.');return;}
+        const [prompt,opts]=questions[index];host.append(el('div','Question '+(index+1)+' of '+questions.length,'pm-muted'),el('p',prompt,'pm-quiz-prompt'));opts.forEach((op,i)=>{const l=el('label',undefined,'pm-option');const inp=el('input');inp.type='radio';inp.name='pm-quiz-answer';inp.value=i;l.append(inp,document.createTextNode(op));host.append(l);});q(w,'[data-action="check"]').disabled=false;q(w,'[data-action="next"]').disabled=true;result(w,'Choose an answer.');}
+      controls(w,a=>{if(a==='reset'){index=score=0;answered=false;render();return;}if(a==='next'&&answered){index++;answered=false;render();return;}if(a==='check'&&!answered){const chosen=q(w,'input[type="radio"]:checked');if(!chosen){result(w,'Choose an answer first.');return;}const question=questions[index],ok=Number(chosen.value)===question[2];if(ok)score++;answered=true;qa(w,'input[type="radio"]').forEach(i=>i.disabled=true);q(w,'[data-action="check"]').disabled=true;q(w,'[data-action="next"]').disabled=false;result(w,(ok?'Correct. ':'Not quite. Correct answer: '+question[1][question[2]]+'. ')+question[3]+' Score: '+score+'/'+(index+1));}});render();
+    }
+  };
+  document.querySelectorAll('[data-pm]').forEach(w=>{const init=activities[w.dataset.pm];if(init)init(w);});
+})();
+
+</script></main></div></body></html>

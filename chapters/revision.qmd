@@ -1,0 +1,6 @@
+# Practical Exam Preparation
+
+::: {.callout-note}
+## Planned chapter
+Integrated laboratory scenarios. Full content is not yet drafted.
+:::

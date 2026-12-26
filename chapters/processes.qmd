@@ -1,0 +1,1390 @@
+# Process Management and Task Scheduling {#sec-process-management}
+
+This chapter follows a process from its creation to termination, then applies the same concepts to services and scheduled tasks. It is written for the Fedora Linux laboratory and assumes familiarity with basic terminal commands.
+
+## Learning objectives
+
+By the end of this chapter, you should be able to:
+
+- Distinguish programs, scripts, processes, threads, shells and jobs.
+- Explain PID, PPID, process creation, system calls, virtual memory and copy-on-write.
+- Interpret process states, process trees, CPU time, memory usage and scheduling priority.
+- Inspect processes with `ps`, `top`, `htop`, `pgrep`, `pidof` and `pstree`.
+- Control foreground and background jobs and send signals safely.
+- Adjust niceness, manage services through systemd, and explain service-enable symbolic links.
+- Schedule tasks using Cron and Anacron, including missed-job behavior, timestamp files, configuration and diagnostic commands.
+- Combine these skills into a reproducible monitoring and scheduling exercise.
+
+::: {.callout-warning}
+## Laboratory safety
+
+Practice on your own Fedora VM. Do not terminate unfamiliar processes, edit production service files, or launch unbounded output-producing commands. In examples, capture the PID of a process that **you** started. Administrative commands require authorization. PIDs, dates and sample measurements in this chapter are illustrative; your VM will produce different values. Interactive activities are browser simulations, not a real Linux shell.
+:::
+
+## From program to process
+
+### Programs, scripts, processes and threads
+
+A **program** is a set of instructions, typically stored as an executable file or source code. A **script** contains instructions intended for an interpreter, such as Bash. A **process** is an executing instance of a program (including an instance waiting for input, sleeping, or stopped). It has a system-managed execution context and resources. One executable can be used by many processes at once.
+
+A **thread** is a schedulable execution context within a process. Threads of the same process share much of its memory and resources, but have their own stack and register state. Linux schedules tasks, including individual threads. A multithreaded browser may also create multiple separate processes; several Firefox PIDs are not necessarily just threads.
+
+| Concept | Example | Meaning |
+|---|---|---|
+| Program | `/usr/bin/sleep` | Executable stored on disk |
+| Script | `monitor.sh` | Source instructions for Bash |
+| Process | `sleep 300`, PID 4301 | An executing instance |
+| Thread | Worker in a browser process | Execution context sharing process resources |
+| Job | `sleep 300 &`, job 1 | A command or pipeline managed by one shell |
+
+Start three instances of the same executable:
+
+```bash
+sleep 300 &
+sleep 300 &
+sleep 300 &
+jobs -l
+```
+
+Each instance has a separate PID. GNU `sleep` pauses for the requested duration, then exits; it normally waits with very little CPU use.
+
+| Example | Duration |
+|---|---|
+| `sleep 300` | 300 seconds = 5 minutes |
+| `sleep 5s` | 5 seconds |
+| `sleep 5m` | 5 minutes |
+| `sleep 5h` | 5 hours |
+| `sleep 5d` | 5 days |
+| `sleep 0.5` | Half a second |
+| `sleep 1m 30s` | 90 seconds in GNU sleep |
+
+Stop only the jobs you created when finished using the job numbers displayed by `jobs`, for example `kill %1`. Do not use a global name-based kill command to clean up a shared system.
+
+### What the operating system keeps track of
+
+An operating-system textbook describes process metadata as a **Process Control Block (PCB)**. Linux represents tasks with kernel data structures, notably `task_struct`, plus associated structures.
+
+| Information | Purpose |
+|---|---|
+| PID and PPID | Identify tasks and parent relationships |
+| Execution state | Runnable, sleeping, stopped, etc. |
+| CPU context | Registers, instruction pointer and stack information |
+| Scheduling data | Scheduling policy, priority and accounting |
+| Virtual address space | Memory mappings, page tables and address-space protection |
+| Credentials | Real/effective UID and GID, groups and capabilities |
+| Resources | Open file descriptors, working directory, other associations |
+
+A process owner is determined by its credentials, not necessarily the person who originally launched the parent program. The effective UID matters for many access checks.
+
+### The kernel and system calls
+
+The kernel is the privileged core of Linux, not an ordinary user-space process. A shell is a user-space program. Every user-space process can request kernel services through system calls; a PPID is merely an identifier, not a gateway to the kernel.
+
+`read()`, `write()` and `open()` (or `openat()`) request I/O services. `fork()` creates a child, `execve()` replaces the current executable image, and the wait family retrieves child status. A C library call such as `exit()` performs library cleanup and invokes kernel termination mechanisms.
+
+```{=html}
+<div class="pm-diagram">
+  <div class="pm-flow"><span>Bash</span><span>Firefox</span><span>Python</span></div>
+  <div class="pm-down">↓ System calls ↓</div>
+  <div class="pm-band">Linux kernel — memory, processes, devices, files</div>
+  <div class="pm-down">↓</div><div class="pm-band pm-light">CPU · RAM · Storage · Devices</div>
+</div>
+```
+
+### PID, PPID and the process hierarchy
+
+A **PID** is an identifier within a PID namespace; it can be reused after a process exits. A **PPID** is the identifier of the current parent. It can change if the original parent dies.
+
+During boot, the kernel starts the initial user-space process, normally `systemd` on Fedora (PID 1). PID 2 is often `kthreadd` on a normal Linux host; it creates many kernel threads. A PPID of 0 in the process list does not mean the entire kernel is a normal process with PID 0. Names such as `kworker` refer to worker threads that perform kernel work. Containers or PID namespaces may show a different process at PID 1.
+
+```bash
+ps -p 1 -o pid,ppid,comm
+```
+
+Illustrative output:
+
+```text
+    PID    PPID COMMAND
+      1       0 systemd
+```
+
+| Component | Meaning |
+|---|---|
+| `ps` | Process status snapshot |
+| `-p 1` | Select PID 1 |
+| `-o` | Specify output fields |
+| `pid,ppid,comm` | Show identifiers and executable/command name |
+
+`comm` shows the task name (e.g. `sleep`); `cmd` or `args` shows command line arguments if available (e.g. `sleep 300`). To display these fields for all visible processes, use `ps -e -o pid,ppid,comm`. Do not run `init` to inspect PID 1: it may request a change in system state.
+
+```{=html}
+<div class="pm-widget" data-pm="tree">
+  <h3>Explore a process tree</h3>
+  <p>Select a process to see its parent and role. Intermediate processes are omitted in this illustrative tree.</p>
+  <div class="pm-tree">
+    <button data-node="1">systemd · PID 1</button>
+    <div class="pm-tree-branches">
+      <div><button data-node="1459">crond · 1459</button></div>
+      <div><button data-node="1800">terminal · 1800</button>
+        <div class="pm-tree-child"><button data-node="2000">bash · 2000</button>
+          <div class="pm-tree-child"><button data-node="2001">sleep · 2001</button><button data-node="2002">bash · 2002</button></div>
+        </div>
+      </div>
+      <div><button data-node="1900">sshd · 1900</button></div>
+    </div>
+  </div>
+  <output class="pm-result" aria-live="polite">Select a process above.</output>
+</div>
+```
+
+## Process creation and memory
+
+### Fork, exec, wait and exit
+
+In the traditional model for running an external command such as `ls -l`, an interactive Bash shell usually creates a child process, then the child replaces its inherited executable image with the requested program. Implementations can use optimizations and related interfaces; this is the conceptual model.
+
+1. **fork:** Create a child with its own PID and inherited execution context. In C the return value is 0 in the child and the child's PID in the parent (or -1 on failure).
+2. **execve:** Replace the program image in the child. A successful exec does not return to the old code and does not create a new PID.
+3. **wait:** The parent waits for a foreground child's completion and retrieves its termination status. A background job lets the shell continue accepting commands.
+4. **exit:** A process terminates; the kernel releases its resources, retaining the status until it is collected.
+
+```{=html}
+<div class="pm-diagram">
+  <div class="pm-band">Bash · PID 2000</div><div class="pm-down">↓ fork()</div>
+  <div class="pm-pair"><div><strong>Parent · 2000</strong><p>Shell continues</p><div class="pm-down">↓ wait()</div><p>Receives exit status</p></div><div><strong>Child · 2001</strong><p>Inherited context</p><div class="pm-down">↓ execve()</div><p>ls -l · same PID 2001<br>↓ exit</p></div></div>
+</div>
+```
+
+Shell builtins such as `cd`, `read` and `export` usually run in the current shell rather than needing an external process. That is why `cd` can change the shell's working directory. A builtin executed in a subshell or a pipeline may have a different execution context.
+
+### Parent versus child shells
+
+```bash
+echo "$$"
+echo "$PPID"
+ps -p $$ -o pid,ppid,user,tty,stat,cmd
+bash
+echo "$$"
+echo "$PPID"
+exit
+echo "$$"
+```
+
+Typing `bash` starts a nested interactive child shell within the same terminal. The parent waits. Compare the PIDs before, during and after. A new terminal tab often starts another shell, too. `su -` can create a login-style shell under another account; the immediate parent may be a `su` process.
+
+```bash
+example_value=10
+bash -c 'echo "$example_value"'
+export example_value
+bash -c 'echo "$example_value"'
+```
+
+The first child normally prints an empty line and the second prints 10, assuming no previous export. An exported value is inherited through the environment when a program is started. A child cannot change its parent's ordinary environment variables or working directory.
+
+Create `change-dir.sh`:
+
+```bash
+#!/bin/bash
+cd /tmp || exit 1
+pwd
+```
+
+Compare `bash change-dir.sh`, `./change-dir.sh` (after granting execute permission), and `source change-dir.sh` from a test directory. The first two usually execute in a separate process; sourcing runs in the current shell. The sourced script's `exit` can exit your current shell, so source only trusted code. If the script creates a file, that file remains when a child exits because it changed the shared filesystem, not the process's private working directory.
+
+### Virtual memory and copy-on-write (COW)
+
+Processes have independent virtual address spaces. Virtual addresses are translated through page tables to physical memory. The address space can include reserved areas, executable code, libraries, file mappings, stack and heap; not all of it must reside in RAM.
+
+A naive fork would immediately duplicate private memory. Linux generally uses **copy-on-write** for private inherited pages: parent and child can initially map the same physical page with write protection. When one writes, the kernel handles the resulting page fault, makes a private copy if necessary, and updates that process's mapping. The other process retains the old contents. Shared mappings explicitly designed for interprocess sharing behave differently.
+
+```{=html}
+<div class="pm-widget" data-pm="cow">
+  <h3>Copy-on-write explorer</h3>
+  <p>Fork a process with three resident private pages, then write to page B in the child.</p>
+  <div class="pm-controls"><button data-action="fork">After fork()</button><button data-action="write">Child writes to B</button><button data-action="reset">Reset</button></div>
+  <div class="pm-cow" aria-live="polite"></div>
+  <output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+Step by step: a write tries to modify a protected page, triggers a page fault, the kernel resolves it, and the write resumes. This kind of page fault is a normal memory-management event, not necessarily a crash. A child may also allocate much more RAM than its parent; this is not inherently an error. For instance, a small shell can launch a large browser. COW optimizes fork; it is not a fix for the child being larger than its parent.
+
+### Scheduler and context switching
+
+The CPU scheduler chooses runnable tasks to execute on available logical CPUs. On one CPU, several tasks may appear to run concurrently because the kernel switches among them rapidly. On multiple CPUs, tasks may run truly in parallel. A context switch saves the outgoing execution context and restores the next task's context. The scheduler is one part of process management, not the entire kernel.
+
+```{=html}
+<div class="pm-diagram">
+ <div class="pm-band pm-light">Illustrative time-sharing on one logical CPU</div>
+ <div class="pm-timeline"><span>P1</span><span>P2</span><span>P3</span><span>P1</span><span>P3</span><span>P2</span><span>P1</span></div>
+ <p class="pm-muted">Time → &nbsp; Example allocation only; not a literal Linux scheduling algorithm or fixed quantum.</p>
+</div>
+```
+
+Read further: [fork(2)](https://man7.org/linux/man-pages/man2/fork.2.html), [execve(2)](https://man7.org/linux/man-pages/man2/execve.2.html), [wait(2)](https://man7.org/linux/man-pages/man2/wait.2.html), [Linux memory management](https://docs.kernel.org/admin-guide/mm/concepts.html), [scheduler documentation](https://docs.kernel.org/scheduler/index.html).
+
+## Process states and the lifecycle
+
+A process can exist without using the CPU. A ready task can execute as soon as scheduled; a running task is executing; a waiting task needs an event before it can continue. Linux normally groups running and runnable tasks under state R.
+
+```{=html}
+<div class="pm-diagram">
+ <div class="pm-pair"><div><strong>Ready (R)</strong><p>Waiting for CPU</p></div><div><strong>Running (R)</strong><p>Executing instructions</p></div></div>
+ <div class="pm-band pm-light">Ready ⇄ Running (dispatch / preemption)</div>
+ <div class="pm-pair"><div><strong>Sleeping (S / D)</strong><p>Running → waits for event → Ready</p></div><div><strong>Stopped (T)</strong><p>Active → stop signal → Stopped → continue → Runnable</p></div></div>
+ <div class="pm-band">Exit → Zombie (Z), if status not yet collected → Reaped</div>
+</div>
+```
+
+| Primary STAT code | Meaning |
+|---|---|
+| R | Running or runnable |
+| S | Interruptible sleep (e.g. waiting for input or timer) |
+| D | Uninterruptible sleep, often I/O-related |
+| T | Stopped by job control or stop signal |
+| t | Stopped while traced/debugged |
+| Z | Zombie: terminated, status not yet reaped |
+| I | Idle kernel thread |
+
+Additional characters in `ps` STAT can provide more context:
+
+| Modifier | Meaning |
+|---|---|
+| `+` | Member of foreground process group |
+| `s` | Session leader |
+| `l` | Multithreaded |
+| `N` | Low scheduling priority (positive nice value) |
+| `<` | High scheduling priority |
+
+For example, `Sl+` means interruptible sleep, multithreaded, foreground process group. `Ss` is a sleeping session leader. Foreground/background is about terminal job control; running/sleeping is about scheduler state. A foreground `sleep` process is normally sleeping.
+
+An **orphan** is a process whose parent has terminated. It may be adopted by PID 1 or an appropriate subreaper. A **zombie** has already terminated; its parent has yet to collect the status. A zombie normally consumes no ongoing CPU and has relinquished most resources. Sending SIGKILL to a zombie does not make it reaped; the responsible parent must collect its status or appropriate adoption must occur.
+
+## Inspecting processes with ps
+
+### Basic selection
+
+The `ps` command produces a snapshot of process information. Unlike `top`, it does not continually refresh. By default on Linux procps it selects processes with the caller's effective UID and same terminal; foreground and background processes can both appear.
+
+```bash
+sleep 300 &
+my_pid=$!
+ps
+ps -p "$my_pid" -o pid,ppid,stat,tty,etime,time,comm
+```
+
+Sample output for the second command:
+
+```text
+    PID    PPID STAT TT       ELAPSED     TIME COMMAND
+   4301    2000 S    pts/0      00:05 00:00:00 sleep
+```
+
+**ETIME / ELAPSED** is wall-clock time since start; **TIME** is accumulated CPU time. A process may exist for five minutes yet have used almost no CPU. This is why sleep is useful for monitoring examples, but not for measuring CPU competition.
+
+| Field | Interpretation |
+|---|---|
+| PID | Process identifier |
+| PPID | Parent process identifier |
+| TTY / TT | Controlling terminal |
+| TIME | Cumulative CPU time |
+| CMD / COMMAND | Command name or command line, depending on format |
+
+TTY is historically named after a teletypewriter. `tty` prints the terminal device attached to standard input; GUI terminal tabs usually use pseudo-terminals (`/dev/pts/0`, `/dev/pts/1`). Virtual consoles may use `tty1`, `tty2`, etc. A `?` in ps means no controlling terminal, a common situation for daemons and kernel threads.
+
+### Options and output styles
+
+Linux procps supports UNIX options with a dash, BSD options without a dash and GNU long options.
+
+| Command | Selection / display |
+|---|---|
+| `ps` | Same effective user and terminal by default |
+| `ps a` | Broader selection of processes with terminals, across users |
+| `ps x` | Include user's processes without controlling terminals |
+| `ps ax` | All visible processes |
+| `ps aux` | All visible processes, user/resource-oriented format |
+| `ps -e` or `ps -A` | All visible processes |
+| `ps -f` | Full format |
+| `ps -ef` | All processes, full format |
+| `ps -l` | Long format |
+| `ps -p 4301` | Select a PID |
+| `ps -u root` | Select by effective user |
+| `ps -C sleep` | Select by executable name |
+| `ps --pid 4301` | GNU long option for PID selection |
+| `ps -eo pid,ppid,user,stat,ni,comm` | All processes with chosen columns |
+
+Prefer `ps aux` over `ps -aux`; the dashed form has ambiguous historical meaning. The `a` option is not simply “foreground processes.”
+
+### Reading ps -ef
+
+```text
+UID       PID  PPID  C STIME TTY      TIME     CMD
+root        1     0  0 08:00 ?        00:00:01 /usr/lib/systemd/systemd
+student  2000  1800  0 08:05 pts/0    00:00:00 bash
+student  4301  2000  0 08:08 pts/0    00:00:00 sleep 300
+```
+
+| Header | Meaning |
+|---|---|
+| UID | Effective user (name or numeric UID) |
+| PID / PPID | Process and parent IDs |
+| C | Integer CPU utilization calculated over the process lifetime |
+| STIME | Start time or date |
+| TTY | Controlling terminal |
+| TIME | CPU time used |
+| CMD | Command with arguments when available |
+
+### Reading ps -l
+
+The long format is useful for state and scheduling information. The columns may vary by version.
+
+| Header | Interpretation |
+|---|---|
+| F | Process flags (a bit field; not a simple state code) |
+| S | Primary process state |
+| UID | User ID |
+| PID / PPID | Process and parent IDs |
+| C | Lifetime CPU utilization, integer percentage |
+| PRI / NI | Scheduling priority representation and nice value |
+| ADDR | Memory address field (often shown as a dash on modern Linux) |
+| SZ | Size in physical pages of the process's core image, including text, data and stack |
+| WCHAN | Kernel function in which a sleeping task waits, when available |
+| TTY / TIME / CMD | Controlling terminal, CPU time and command |
+
+Run `ps -l` and compare the state and priority columns against `ps -o pid,stat,ni,pri,comm`. Do not assume the numerical PRI shown by every tool uses the same scale.
+
+### Reading ps aux
+
+```text
+USER       PID %CPU %MEM    VSZ   RSS TTY   STAT START TIME COMMAND
+root         1  0.1  0.8  40460 32564 ?     Ss   08:00 0:01 systemd
+student   2000  0.0  0.1  12340  4200 pts/0 Ss   08:05 0:00 bash
+student   4301  0.0  0.0   5400  1600 pts/0 S    08:08 0:00 sleep 300
+```
+
+| Header | Meaning |
+|---|---|
+| USER | Effective user |
+| PID | Process ID |
+| %CPU | CPU use averaged over elapsed process lifetime in ps |
+| %MEM | RSS as a percentage of physical memory |
+| VSZ | Virtual memory size (KiB in ordinary ps output) |
+| RSS | Resident set size (KiB), physical pages currently resident |
+| TTY | Controlling terminal |
+| STAT | Primary state plus modifiers |
+| START | Start time/date |
+| TIME | Accumulated CPU time |
+| COMMAND | Command line |
+
+VSZ includes address-space allocations and mappings, so 4 GiB VSZ with 320 MiB RSS does not mean that 4 GiB RAM is occupied. Shared pages may appear in several processes' RSS; summing every RSS can double-count memory. `ps aux` is useful for resource information; `ps -ef` makes parent relationships clearer.
+
+```{=html}
+<div class="pm-widget" data-pm="ps">
+ <h3>Read a process listing</h3>
+ <p>Switch formats or select a PID. The mock listing is a fixed teaching snapshot.</p>
+ <div class="pm-controls"><label>Format <select data-field="format"><option value="ef">ps -ef</option><option value="aux">ps aux</option><option value="custom">ps -eo pid,ppid,stat,comm</option></select></label><label>PID <select data-field="pid"><option value="all">All</option><option>1</option><option>2000</option><option>4301</option><option>4302</option></select></label></div>
+ <div class="pm-table-scroll"><table><thead></thead><tbody></tbody></table></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+Reference: [ps(1), including process selection, format specifiers and state codes](https://man7.org/linux/man-pages/man1/ps.1.html).
+
+## Finding processes and understanding trees
+
+```bash
+pidof bash
+pgrep bash
+pgrep -x bash
+pgrep -l bash
+pgrep -a bash
+ps -C bash -o pid,ppid,user,tty,cmd
+```
+
+If `pgrep bash` prints two PIDs, such as 3847 and 3946, there are two matching processes. They may belong to two terminal tabs, a nested shell, or a user-switch session; the two numbers do not identify the same process. Verify this in each tab with `echo $$` and inspect the actual parent relationships:
+
+```bash
+ps -fp 3847,3946  # Replace with the actual live PIDs.
+```
+
+PIDs 2795, 3068 and 3664 could similarly represent three Bash instances; `su` may be an intermediate parent. Do not infer the exact tree solely from a list of PIDs.
+
+| Command | Purpose |
+|---|---|
+| `pidof bash` | Find PIDs of a named program |
+| `pgrep bash` | Match process names against a regular expression |
+| `pgrep -x bash` | Require an exact name match |
+| `pgrep -l bash` | PID and process name |
+| `pgrep -a bash` | PID and full command line |
+| `pgrep -u root bash` | Match by effective user and name |
+| `pgrep -P 2000` | Find direct children of PID 2000 |
+| `pgrep -f backup.sh` | Search full command lines; can match more than intended |
+| `pstree` | Show process hierarchy |
+| `pstree -p` | Include PIDs |
+| `pstree -sp $$` | Show current shell and ancestors |
+| `pstree -p $$` | Show current shell and descendants |
+
+In a tree, `NetworkManager───3*[{NetworkManager}]` is an example of compressed display: braces mark threads, and the multiplier tells how many identical displayed branches were combined. `pstree` can hide/compress branches; it is not a full accounting of memory or CPU consumption.
+
+### Why grep sometimes matches too much
+
+```bash
+ps aux | grep -i vi
+```
+
+The pipe passes the listing to grep; `-i` ignores letter case. This searches the whole text, including arguments or usernames. It may return a process named `dconf-service` because "service" contains "vi". It may even return the grep process because its arguments contain the pattern.
+
+```bash
+ps aux | grep '[v]i'
+pgrep -x vi
+ps -C vi
+```
+
+The bracket trick commonly avoids grep matching its own displayed pattern, but does not solve broad substring matching elsewhere. Use exact process-name selection when appropriate. On a system where `vi` starts `vim`, check the actual executable name.
+
+References: [pgrep/pkill](https://man7.org/linux/man-pages/man1/pgrep.1.html), [pidof](https://man7.org/linux/man-pages/man1/pidof.1.html), [pstree](https://man7.org/linux/man-pages/man1/pstree.1.html).
+
+## Real-time monitoring with top and htop
+
+```bash
+top
+# Press q to quit.
+htop
+```
+
+Install htop if it is missing and you are authorized: `sudo dnf install htop`. `top` periodically samples processes; htop provides an interactive visual interface with per-CPU meters, search and process tree. The exact columns, keys and presentation can vary by version/configuration.
+
+### Understand the summary
+
+Imagine a Fedora VM displaying 231 tasks, with 1 running, 230 sleeping, 0 stopped and 0 zombie. This is normal on an idle system: many processes are waiting for files, user input, network requests, or timers. A task count can include threads depending on display mode.
+
+| CPU abbreviation | Interpretation |
+|---|---|
+| us | User-mode time for ordinary user tasks |
+| sy | Kernel/system-mode time |
+| ni | User-mode time for niced tasks |
+| id | Idle time |
+| wa | Time accounted as I/O wait |
+| hi | Servicing hardware interrupts |
+| si | Servicing software interrupts |
+| st | Steal time, relevant to virtual machines sharing host CPU |
+
+An example sample with `97.7 id` has about 2.3% non-idle accounting; not all non-idle categories are ordinary active CPU execution. CPU percentages are sampled over intervals, and process CPU percentages may exceed 100% in some multicore display modes.
+
+### Load average is not CPU percentage
+
+Load average shows the exponentially smoothed number of runnable and uninterruptibly sleeping tasks over approximately 1, 5 and 15 minutes. Example: 0.31, 0.13, 0.05. In a two-vCPU VM, a sustained load of 2 consisting only of runnable tasks can indicate roughly full CPU demand; load may also be high because of I/O waits. CPU 0 and CPU 1 in htop represent logical CPUs visible to the guest.
+
+### Memory summary
+
+| Field | Example (MiB) | Meaning |
+|---|---:|---|
+| Total | 3885.4 | Physical RAM visible to the VM |
+| Free | 100.3 | Currently unused RAM |
+| Used | 2550.4 | Used memory as reported by that tool/version |
+| Buff/cache | 1392.6 | Buffer/cache accounting |
+| Available | 1334.9 | Estimated memory available for new workload without swapping |
+| Swap used | 92.3 | Swap space occupied |
+
+These are illustrative screenshot-style numbers; summaries vary by tool version and some categories overlap or are calculated differently. Linux uses RAM for file caching when possible, so **low free RAM alone is not proof of memory pressure**. Available is usually a better starting point. Swap may be disk-backed or compressed RAM via zram (common in Fedora). Swap is not extra physical RAM.
+
+### Process columns
+
+| Column | Meaning |
+|---|---|
+| PID | Process ID |
+| USER | Effective user |
+| PR / PRI | Displayed scheduling priority |
+| NI | Nice value |
+| VIRT | Virtual address space |
+| RES | Resident memory (physical pages) |
+| SHR | Potentially shared part of resident memory |
+| S | State |
+| %CPU | CPU utilization during sampling (top/htop) |
+| %MEM | Resident memory relative to total RAM |
+| TIME+ | Accumulated CPU time with finer precision |
+| COMMAND | Task name or command line |
+
+If a task shows VIRT 230 MiB, RES 6.61 MiB and SHR 3.75 MiB, the 230 MiB does not all reside in physical RAM. RES includes pages potentially shared with other tasks; SHR is not a precise measurement of exclusively shared physical pages.
+
+```{=html}
+<div class="pm-widget" data-pm="memory">
+ <h3>Virtual versus resident memory</h3>
+ <div class="pm-controls"><label>VIRT (MiB) <input data-field="virt" type="number" min="1" max="100000" value="230"></label><label>RES (MiB) <input data-field="res" type="number" min="0" step=".01" value="6.61"></label><label>SHR (MiB) <input data-field="shr" type="number" min="0" step=".01" value="3.75"></label></div>
+ <div class="pm-meter-label">Virtual address space <span data-value="virt"></span></div><div class="pm-meter"><span data-bar="virt"></span></div>
+ <div class="pm-meter-label">Resident memory <span data-value="res"></span></div><div class="pm-meter"><span data-bar="res"></span></div>
+ <div class="pm-meter-label">Potentially shareable resident portion <span data-value="shr"></span></div><div class="pm-meter"><span data-bar="shr"></span></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+### Keyboard controls
+
+| Action | top | htop |
+|---|---|---|
+| Quit | q | F10 or q |
+| Help | h or ? | F1 |
+| Sort CPU | P | P (or F6 and choose CPU) |
+| Sort memory | M | M (or F6 and choose memory) |
+| Send signal | k | F9 |
+| Change nice | r | F7/F8 decrease/increase nice |
+| Toggle individual CPU displays | 1 | Usually shown by default |
+| Search / filter | version-dependent | F3 / F4 |
+| Process tree | V (forest mode in many versions) | F5 |
+
+Ctrl+C sends SIGINT (signal 2 on common Linux architectures) to the foreground process group. A message acknowledging signal 2 after interrupting htop does not by itself indicate a software malfunction. Prefer the normal quit key.
+
+References: [top(1)](https://man7.org/linux/man-pages/man1/top.1.html), [htop documentation](https://htop.dev/), [proc_loadavg(5)](https://man7.org/linux/man-pages/man5/proc_loadavg.5.html).
+
+## Shell parameters, exit status and job control
+
+### Special and positional parameters
+
+Create `process-info.sh`:
+
+```bash
+#!/bin/bash
+printf 'Script: %s\n' "$0"
+printf 'PID: %s\nPPID: %s\n' "$$" "$PPID"
+printf 'First: %s\nSecond: %s\n' "$1" "$2"
+printf 'Argument count: %s\n' "$#"
+printf 'Argument: %s\n' "$@"
+```
+
+Run: `bash process-info.sh "Linux Lab" Fedora`. It receives two arguments, not three.
+
+| Parameter | Function |
+|---|---|
+| `$0` | Shell or script invocation name |
+| `$1`, `$2` | Positional arguments; use `${10}` for the tenth |
+| `$#` | Number of positional arguments |
+| `"$@"` | Each original argument as a separate word |
+| `"$*"` | All positional arguments joined using the first character of IFS (space by default) |
+| `$?` | Most recent command/pipeline exit status |
+| `$$` | Invoking shell PID; unchanged in some subshell contexts |
+| `$PPID` | Parent PID recorded by Bash |
+| `$BASHPID` | PID of the current Bash process |
+| `$!` | PID of the most recently started asynchronous job/process (for a pipeline, typically its last process) |
+
+```{=html}
+<div class="pm-widget" data-pm="args">
+ <h3>How quoting changes arguments</h3>
+ <div class="pm-terminal">$ ./script.sh "Linux Lab" Fedora</div>
+ <div class="pm-controls"><button data-action="at">"$@"</button><button data-action="star">"$*"</button></div>
+ <div class="pm-args"></div><output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+### Exit status, not an error number
+
+Bash tests exit status: zero generally means success; a nonzero value has a command-specific meaning. An exit status is different from the printed standard output.
+
+```bash
+ls /etc
+echo $?
+not_a_real_command
+echo $?
+false
+echo $?
+echo $?
+```
+
+The last two echoed values are 1 then 0, because the first echo itself succeeded. Capture a status immediately when needed: `status=$?`.
+
+| Status | Typical interpretation in Bash |
+|---:|---|
+| 0 | Success |
+| 1 | General failure, or a false test |
+| 2 | Incorrect usage or syntax in some commands |
+| 126 | Found but not executable |
+| 127 | Command not found (not a syntax error) |
+| 130 | Termination by SIGINT (128 + 2) |
+| 137 | Termination by SIGKILL (128 + 9) |
+| 143 | Termination by SIGTERM (128 + 15) |
+
+The 128 + signal convention is Bash's reported status for a command terminated by a fatal signal, not proof that every program returning that number was signaled.
+
+### Foreground and background
+
+A **foreground job** normally owns terminal interaction while the shell waits. A **background job** lets the shell accept other commands. A job may contain multiple processes in a pipeline; job IDs such as `%1` are local to the shell, not system PIDs.
+
+```bash
+sleep 300
+# Waits for completion; the prompt is normally unavailable meanwhile.
+```
+
+```bash
+sleep 300 &
+# Sample output: [1] 4301
+echo "$!"
+jobs -l
+```
+
+The bracket number is the job number; 4301 is an example PID. A background job that tries to read from its controlling terminal may be stopped by SIGTTIN. Background does not mean daemon or sleeping.
+
+| Control | Result |
+|---|---|
+| `command &` | Start asynchronously |
+| `jobs`, `jobs -l` | List this shell's jobs, with PIDs using -l |
+| Ctrl+Z | Send terminal stop signal (SIGTSTP) to foreground group |
+| `bg %1` | Resume stopped job 1 in background |
+| `fg %1` | Move job 1 to foreground; resume if stopped |
+| Ctrl+C | Send SIGINT to foreground group |
+| `wait "$my_pid"` | Wait for a child and obtain its status (after capturing PID) |
+
+```{=html}
+<div class="pm-widget" data-pm="jobs">
+ <h3>Job control simulator</h3>
+ <p>Run sleep, suspend it, resume it in the background, bring it forward, then interrupt it. This simulation does not execute Linux commands.</p>
+ <pre class="pm-terminal" aria-live="polite"></pre>
+ <div class="pm-controls"><button data-action="fgstart">sleep 300</button><button data-action="bgstart">sleep 300 &amp;</button><button data-action="stop">Ctrl+Z</button><button data-action="bg">bg %1</button><button data-action="fg">fg %1</button><button data-action="int">Ctrl+C</button><button data-action="list">jobs -l</button><button data-action="reset">Reset</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+Try the sequence in a terminal, observing the status with `ps -C sleep -o pid,ppid,stat,comm` in a second terminal. Use `jobs` in the original shell; it does not enumerate every process on your machine. A stopped task normally shows T. Continuing a sleep does not guarantee the remaining wall-clock delay is preserved exactly.
+
+References: [Bash special parameters](https://www.gnu.org/software/bash/manual/html_node/Special-Parameters.html), [exit status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html), [job control basics](https://www.gnu.org/software/bash/manual/html_node/Job-Control-Basics.html).
+
+## Process signals and safe termination
+
+A signal is a kernel-mediated notification delivered to a process or process group. The name `kill` is historical: the command sends a signal, which may cause termination, suspension, continuation, or an application-specific reaction.
+
+```bash
+kill -l
+```
+
+| Signal | Number on Fedora x86/ARM64 | Typical/default effect |
+|---|---:|---|
+| SIGHUP | 1 | Hangup; terminate unless handled differently |
+| SIGINT | 2 | Interrupt; terminate unless handled differently |
+| SIGKILL | 9 | Forced termination, cannot be caught, blocked or ignored |
+| SIGTERM | 15 | Request termination; can be handled |
+| SIGCONT | 18 | Continue a stopped process |
+| SIGSTOP | 19 | Force stop; cannot be caught, blocked or ignored |
+| SIGTSTP | 20 | Terminal stop; normally stops, may be handled |
+
+Use symbolic signal names in scripts where possible because numeric assignments vary by architecture. Ctrl+C and Ctrl+Z normally signal the foreground process group, not just one PID; they do not send the same signal.
+
+**SIGTERM versus SIGKILL:** send SIGTERM first to give a responsive application a chance to perform its own cleanup if it supports a handler. SIGKILL prevents the application from performing custom cleanup; pending disk writes or application state can be lost, although the kernel still releases process resources. A task stuck in uninterruptible sleep may not disappear immediately even after SIGKILL. SIGHUP defaults to termination but some daemons reload configuration when they receive it; consult the application documentation.
+
+```bash
+sleep 300 &
+my_pid=$!
+ps -p "$my_pid" -o pid,stat,comm
+kill -STOP "$my_pid"
+ps -p "$my_pid" -o pid,stat,comm
+kill -CONT "$my_pid"
+kill -TERM "$my_pid"
+wait "$my_pid"
+echo "$?"
+```
+
+The final status is normally 143 on Bash if sleep was terminated by SIGTERM. Similarly, `kill "$my_pid"`, `kill -15 "$my_pid"` and `kill -SIGTERM "$my_pid"` request SIGTERM; `kill -9 "$my_pid"` sends SIGKILL. Verify any PID immediately before use: PIDs can be reused. SIGCONT resumes execution but does not itself grant terminal foreground ownership.
+
+```{=html}
+<div class="pm-widget" data-pm="signals">
+ <h3>Signal lifecycle explorer</h3>
+ <p>Send signals to an illustrative process with default signal dispositions. Stop and continue it; then compare termination signals.</p>
+ <div class="pm-state"><span class="pm-state-tag"></span><span class="pm-state-desc"></span></div>
+ <div class="pm-controls"><button data-action="STOP">SIGSTOP (19)</button><button data-action="TSTP">SIGTSTP (20)</button><button data-action="CONT">SIGCONT (18)</button><button data-action="TERM">SIGTERM (15)</button><button data-action="INT">SIGINT (2)</button><button data-action="KILL">SIGKILL (9)</button><button data-action="reset">New process</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+### Selecting targets
+
+| Command | Selection |
+|---|---|
+| `kill -TERM PID` | One PID (substitute actual number) |
+| `kill -HUP PID` | Sends hangup signal |
+| `pkill -x sleep` | Exact-name matches, default SIGTERM |
+| `pkill -9 -x sleep` | Exact-name matches, SIGKILL |
+| `killall sleep` | Linux name-based matching, default SIGTERM |
+
+Name-based commands can affect several processes, including other sessions or users when permissions allow. Inspect matching targets first using `pgrep -a -x sleep`. An unprivileged user generally can signal their own processes subject to credential rules; administrative privileges can broaden scope.
+
+Reference: [signal(7)](https://man7.org/linux/man-pages/man7/signal.7.html), [kill(1)](https://man7.org/linux/man-pages/man1/kill.1.html).
+
+## CPU scheduling priority: nice and renice
+
+For normal time-sharing scheduling, Linux uses niceness values from -20 through 19. There are 40 possible integer values. A higher numerical nice value generally means **less CPU scheduling weight** relative to competing tasks, not a guaranteed CPU percentage or completion order.
+
+For normal tasks, the priority shown by top commonly follows PR = 20 + NI. Other tools may use different conventions, and real-time policies (often shown as rt) are not described by this formula. Nice is a relative scheduling influence, not the same as real-time priority.
+
+| NI | Typical PR in top | Normal scheduling preference |
+|---:|---:|---|
+| -20 | 0 | Highest niceness-based preference |
+| -10 | 10 | Higher |
+| 0 | 20 | Default |
+| 10 | 30 | Lower |
+| 19 | 39 | Lowest |
+
+```{=html}
+<div class="pm-widget" data-pm="nice">
+ <h3>CPU priority explorer</h3>
+ <label>Nice value <input data-field="nice" type="range" min="-20" max="19" value="0" step="1"></label>
+ <div class="pm-pair"><div><small>NI</small><strong data-value="ni">0</strong></div><div><small>Typical top PR</small><strong data-value="pr">20</strong></div></div>
+ <output class="pm-result" aria-live="polite"></output>
+ <div class="pm-terminal" data-value="command"></div>
+ <p class="pm-muted">Assumes parent NI = 0 and normal scheduling. Negative adjustments normally need permission.</p>
+</div>
+```
+
+### Starting a process with nice
+
+```bash
+nice -n 10 sleep 300 &
+my_pid=$!
+ps -p "$my_pid" -o pid,ppid,ni,comm
+```
+
+GNU `nice -n 10` adjusts the inherited nice value by +10. Without `-n`, the default adjustment is +10. If the parent nice value is 5, the child will typically have NI 15, not 10 (subject to bounds and permissions).
+
+### Changing an existing process with renice
+
+```bash
+renice 15 -p "$my_pid"
+ps -p "$my_pid" -o pid,ni,comm
+kill "$my_pid"
+```
+
+On Linux util-linux renice, the plain numeric value normally sets an absolute nice value. `-p` selects PIDs; `-g` selects process groups and `-u` users (use care with these broader targets). In current util-linux, `--priority` explicitly selects an absolute value and `--relative` a change; `-n` can become relative if POSIXLY_CORRECT is set. Check the local manual for the installed version.
+
+| Operation | nice | renice |
+|---|---|---|
+| When | Before executing a command | Existing process |
+| Input | Relative adjustment and command | New absolute value by default, and PID/other selector |
+| PID | Not required | Normally required for a single process |
+| Effect | Launches command with changed nice | Updates a running process |
+
+### User privileges
+
+A normal user can usually increase nice for processes they own, thereby lowering their scheduling preference; decreasing nice usually needs suitable resource limits or privileges (e.g. CAP_SYS_NICE). Moving from NI 10 back to 0 increases scheduling preference, even though 0 is the default; it can fail.
+
+| Old NI → new NI | Typical unprivileged result |
+|---|---|
+| 0 → 10 | Allowed for own process |
+| 10 → 19 | Allowed |
+| 19 → 10 | Denied without suitable privilege/limit |
+| 10 → 0 | Denied without suitable privilege/limit |
+| 0 → -20 | Denied without suitable privilege/limit |
+
+On an authorized lab VM, an administrator may use `sudo renice -20 -p PID` after confirming the PID and purpose, but raising priority unnecessarily is not recommended.
+
+### Observe actual CPU competition safely
+
+Sleep is good for observing NI and PR, not for comparing CPU utilization because it is usually not runnable. To observe competing CPU-bound tasks, run two bounded jobs on the same allowed logical CPU (replace 0 with an available CPU; check `taskset -pc $$`):
+
+```bash
+taskset -c 0 timeout 20s yes > /dev/null &
+taskset -c 0 nice -n 10 timeout 20s yes > /dev/null &
+top
+```
+
+Assuming normal scheduling, comparable cgroups and the same inherited NI of zero, the NI 0 task will typically receive more CPU time. Linux scheduling weights for nice 0 and 10 are approximately 1024 and 110, suggesting about 90% versus 10% of a single CPU **under idealized equal conditions**. Other tasks, autogroups, cgroups, affinity, scheduling policy and VM overhead can change results.
+
+```{=html}
+<div class="pm-widget" data-pm="competition">
+ <h3>Approximate scheduling shares</h3>
+ <div class="pm-controls"><label>Task A nice <input data-field="a" type="range" min="-20" max="19" value="0"></label><label>Task B nice <input data-field="b" type="range" min="-20" max="19" value="10"></label></div>
+ <div class="pm-meter-label" data-value="a"></div><div class="pm-meter"><span data-bar="a"></span></div>
+ <div class="pm-meter-label" data-value="b"></div><div class="pm-meter"><span data-bar="b"></span></div>
+ <output class="pm-result" aria-live="polite"></output>
+ <p class="pm-muted">Simplified model using Linux nice-to-weight values, not a benchmark or guaranteed allocation.</p>
+</div>
+```
+
+The timeout prevents a workload from continuing indefinitely, and redirecting output avoids filling the terminal or disk. Never use an enormous `seq` range redirected into a real file just to generate load.
+
+References: [sched(7)](https://man7.org/linux/man-pages/man7/sched.7.html), [GNU nice](https://www.gnu.org/software/coreutils/manual/html_node/nice-invocation.html), [renice(1)](https://man7.org/linux/man-pages/man1/renice.1.html).
+
+## Daemons and systemd services
+
+A daemon is a long-running process typically providing a service without direct terminal interaction. The letter d at the end of a name is a convention, not a definition. `sleep 300 &` is a background job, not automatically a daemon.
+
+| Service/program | Role |
+|---|---|
+| systemd | System and service manager (usually PID 1) |
+| crond | Cron scheduling daemon |
+| sshd | SSH server |
+| httpd | HTTP server |
+| systemd-journald | System journal service |
+
+A service manager tracks services through unit definitions, dependencies, and control groups. A **target** groups units into a synchronization/boot goal (for example, multi-user.target).
+
+### Installing and checking Cron in Fedora
+
+```bash
+rpm -q cronie
+sudo dnf install cronie      # Only if missing and authorized
+systemctl status crond
+sudo systemctl enable --now crond
+```
+
+Cronie is the package/implementation; Cron is the scheduling mechanism; crond is the running daemon; crontab means the schedule and its management utility. systemd manages the service, and systemctl communicates with the manager.
+
+### Start is not enable
+
+| Command (with sudo when required) | Effect |
+|---|---|
+| `systemctl start crond` | Start now |
+| `systemctl stop crond` | Stop now |
+| `systemctl enable crond` | Configure automatic startup via unit dependencies |
+| `systemctl disable crond` | Undo enablement; does not necessarily stop now |
+| `systemctl restart crond` | Stop/start service |
+| `systemctl enable --now crond` | Enable and start |
+| `systemctl disable --now crond` | Disable and stop |
+| `systemctl is-active crond` | Check current activation |
+| `systemctl is-enabled crond` | Check enablement |
+
+An enabled service may be stopped; a disabled service can be running. A normally enabled service starts during the appropriate boot target, so manual startup each time is unnecessary. Dependencies, failures, masking and configuration can affect actual behavior.
+
+```{=html}
+<div class="pm-widget" data-pm="service">
+ <h3>systemctl service lab</h3>
+ <p>Change current runtime state and boot enablement independently, then simulate a reboot.</p>
+ <div class="pm-pair"><div><small>Runtime state</small><strong data-value="active"></strong></div><div><small>Boot configuration</small><strong data-value="enabled"></strong></div></div>
+ <div class="pm-controls"><button data-action="start">start</button><button data-action="stop">stop</button><button data-action="enable">enable</button><button data-action="disable">disable</button><button data-action="bothon">enable --now</button><button data-action="bothoff">disable --now</button><button data-action="restart">restart</button><button data-action="reboot">Simulate reboot</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+### Interpret systemctl status
+
+```text
+crond.service - Command Scheduler
+     Loaded: loaded (/usr/lib/systemd/system/crond.service; enabled; preset: enabled)
+     Active: active (running)
+   Main PID: 1459 (crond)
+      Tasks: 1
+     Memory: 984K
+        CPU: 26ms
+     CGroup: /system.slice/crond.service
+```
+
+| Field | Meaning |
+|---|---|
+| Loaded | Unit definition loading and enablement information |
+| Preset | Default enablement policy, not necessarily current state |
+| Active | Current service state |
+| Main PID | Principal process tracked for this service |
+| Tasks | Tasks in the service control group |
+| Memory | Memory attributed to the service group (depending on accounting) |
+| CPU | Accumulated CPU accounting |
+| CGroup | Kernel resource-control group associated with the unit |
+| Invocation | Unique identifier for a particular activation cycle |
+| Drop-In | Additional unit configuration files |
+
+Messages such as `Started crond.service` and `Stopped crond.service` are journal records. Inspect them with:
+
+```bash
+journalctl -u crond
+journalctl -u crond -f
+```
+
+Use Ctrl+C to exit the live journal follow.
+
+### Why does enable create a symbolic link?
+
+The packaged unit on Fedora commonly resides at `/usr/lib/systemd/system/crond.service`. Its install metadata may contain:
+
+```ini
+[Install]
+WantedBy=multi-user.target
+```
+
+Enabling it creates a link that represents a wanted dependency under the target's wants directory:
+
+```{=html}
+<div class="pm-diagram">
+ <div class="pm-band pm-light">/etc/systemd/system/multi-user.target.wants/crond.service</div>
+ <div class="pm-down">↓ symbolic link to ↓</div>
+ <div class="pm-band">/usr/lib/systemd/system/crond.service</div>
+ <p class="pm-muted">When multi-user.target is activated, the installed wants relationship requests activation of the service. The unit definition remains in its original location.</p>
+</div>
+```
+
+```bash
+systemctl cat crond
+ls -l /etc/systemd/system/multi-user.target.wants/crond.service
+readlink -f /etc/systemd/system/multi-user.target.wants/crond.service
+```
+
+Disabling removes enablement links as appropriate, without uninstalling the program or deleting the packaged unit. It does not necessarily stop a service already running. A symbolic link here represents configuration, not just a convenient shortcut. The exact target and path come from the installed unit.
+
+References: [systemctl](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html), [systemd.unit](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html), [journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html).
+
+## Periodic scheduling with Cron
+
+Cron is appropriate for jobs that should run at specific calendar times, for example a backup every evening. On a conventional Cronie setup, crond monitors schedules without opening a graphical terminal.
+
+### User crontab syntax
+
+```text
+minute hour day-of-month month day-of-week command
+```
+
+| Field | Values |
+|---|---|
+| Minute | 0–59 |
+| Hour | 0–23 |
+| Day of month | 1–31 (valid dates only) |
+| Month | 1–12, or supported names |
+| Day of week | 0–7, Sunday is 0 or 7 |
+
+| Day | Value |
+|---|---|
+| Sunday | 0 or 7 |
+| Monday | 1 |
+| Tuesday | 2 |
+| Wednesday | 3 |
+| Thursday | 4 |
+| Friday | 5 |
+| Saturday | 6 |
+
+An asterisk means all valid values; commas specify a list; a hyphen defines a range; slash specifies a step within a field. Steps are calendar-field steps, not arbitrary elapsed timers.
+
+| Expression | Meaning |
+|---|---|
+| `* * * * *` | Every minute |
+| `2 * * * *` | At minute 2 of every hour |
+| `*/5 * * * *` | Every 5 minutes |
+| `3,5 * * * *` | At minutes 3 and 5 of each hour |
+| `0 */2 * * *` | At even-numbered hours, minute 0 |
+| `0 9 * * *` | Every day at 09:00 |
+| `0 9,17 * * *` | Daily at 09:00 and 17:00 |
+| `0 9 * * 1-5` | Monday–Friday at 09:00 |
+| `5 4 * * 2` | Every Tuesday at 04:05 |
+| `30 21 * * 0,4` | Sunday and Thursday at 21:30 |
+| `0 12 15 * *` | Fifteenth day of each month at noon |
+| `0 12 11 9 *` | September 11 at noon each year |
+| `0 0 1 1 *` | January 1 at midnight |
+
+::: {.callout-important}
+## The calendar-day OR rule
+
+With conventional Cronie syntax, if both the day-of-month and day-of-week fields are restricted, a match on either is sufficient (other fields must still match). For example, `3 10 15 2,3 7` means 10:03 in February or March, on the 15th **or** on Sundays, not only a Sunday falling on the 15th.
+:::
+
+If the intended task should run on September 11 only when it is Tuesday, Friday, or Sunday, use a shell check; do not rely on the two restricted fields as AND.
+
+```cron
+12 4 11 9 * case "$(date +\%u)" in 2|5|7) /path/to/seq ;; esac
+```
+
+The path is a placeholder for an actual executable or script, not necessarily the GNU seq command. Cron treats unescaped percent signs specially even in quoted command text, so use `\%` when the literal percent is needed. `date +%u` uses 1=Monday through 7=Sunday. The crontab schedule recurs annually, not just once. For a one-time job, consider a suitable one-time scheduling mechanism such as `at` if installed.
+
+```{=html}
+<div class="pm-widget" data-pm="cron">
+ <h3>Build and test a cron expression</h3>
+ <p>Enter numeric values, wildcards, comma-lists, ranges or steps. Pick a local date and time to test whether the job matches, including the day-of-month/day-of-week OR rule.</p>
+ <div class="pm-cron-inputs">
+   <label>Minute<input data-field="minute" value="30"></label><label>Hour<input data-field="hour" value="21"></label><label>Day<input data-field="day" value="*"></label><label>Month<input data-field="month" value="*"></label><label>Weekday<input data-field="week" value="0,4"></label>
+ </div>
+ <label>Command<input data-field="command" value="/bin/bash /home/student/backup.sh"></label>
+ <div class="pm-controls"><button data-action="five">Every 5 minutes</button><button data-action="weekly">Sun/Thu 21:30</button><button data-action="or">Calendar OR example</button></div>
+ <label>Test local date and time <input data-field="date" type="datetime-local" value="2026-12-27T21:30"></label>
+ <pre class="pm-terminal" data-value="expression"></pre>
+ <output class="pm-result" aria-live="polite"></output><div class="pm-controls"><button data-action="copy">Copy entry</button></div><small data-value="copy-status" aria-live="polite"></small>
+</div>
+```
+
+The builder models numeric five-field schedules and ordinary calendar matching. It does not model time-zone transitions, special macros, environment variables, named days/months, all Cronie extension syntax, or daemon uptime. Check `man 5 crontab` for the installed implementation.
+
+### Managing schedules
+
+| Command | Function |
+|---|---|
+| `crontab -e` | Edit current user's crontab |
+| `crontab -l` | List current user's crontab |
+| `sudo crontab -u student -l` | List another user's crontab, when authorized |
+| `sudo crontab -u student -e` | Edit another user's table, when authorized |
+| `crontab -r` | Remove the entire current user's table |
+| `crontab -i -r` | Prompt before removing the entire table |
+
+Avoid deleting an entire table merely to remove a single task; edit its line instead. A user crontab has five time fields plus a command. System crontabs such as `/etc/crontab` and files in `/etc/cron.d` include a username field before the command.
+
+### System-wide periodic directories
+
+| Location | Typical role on a Cronie-based Linux system |
+|---|---|
+| `/etc/crontab` | System-wide crontab, with a username field |
+| `/etc/cron.d/` | Additional system crontabs, with username fields |
+| `/etc/cron.hourly/` | Scripts run by a configured hourly wrapper |
+| `/etc/cron.daily/` | Daily scripts (often coordinated by Anacron) |
+| `/etc/cron.weekly/` | Weekly scripts |
+| `/etc/cron.monthly/` | Monthly scripts |
+| `/var/spool/cron/` | Typical Fedora/Cronie per-user crontab storage; use `crontab -e` instead of editing spool files directly |
+
+These paths are conventions, not magic directories: a scheduler must be configured to invoke their scripts. Inspect the installed files to discover the actual arrangement. Cronie also supports shortcuts such as `@reboot`, `@daily`, `@weekly` and `@monthly`; for example, `@daily /home/student/backup.sh` is equivalent to a daily midnight entry in conventional Cronie. `@reboot` means when the cron daemon starts, not necessarily the instant the kernel boots.
+
+### A safe practical experiment
+
+Create `$HOME/cron-test.sh`:
+
+```bash
+#!/bin/bash
+/usr/bin/date >> "$HOME/cron_test.log"
+```
+
+Use `crontab -e` and add a line (substitute the actual absolute home path):
+
+```cron
+* * * * * /bin/bash /home/student/cron-test.sh
+```
+
+Check `systemctl is-active crond`. After the next minute boundary or two, inspect `cat ~/cron_test.log`. Remove only the test entry when finished. Use absolute paths in jobs because their PATH and working environment can differ from interactive Bash; commands should not require an interactive password or terminal input. Redirect standard output and error if needed:
+
+```cron
+0 9 * * * /bin/bash /home/student/backup.sh >> /home/student/backup.log 2>&1
+```
+
+A user crontab runs under that user's identity, not automatically root. Authorized administrators can configure root's crontab for tasks requiring root. Conventional Cron does not generally replay a task missed while the machine was off, although some implementations adjust certain clock changes. This limitation motivates Anacron.
+
+References: [crontab(5)](https://man7.org/linux/man-pages/man5/crontab.5.html), [crontab(1)](https://man7.org/linux/man-pages/man1/crontab.1.html), [crond(8)](https://man7.org/linux/man-pages/man8/crond.8.html).
+
+## Anacron: overdue periodic tasks
+
+Anacron is a periodic scheduler for systems that are not continuously available. Its interval is expressed in days, rather than precise hours and minutes. Unlike crond, Anacron is usually invoked, evaluates due work, executes appropriate jobs, and exits. A configured invoker (Cronie in the laboratory example) is needed.
+
+Suppose a conventional cron backup is scheduled at 09:00, but the VM is switched off until 11:00. The particular 09:00 cron run will normally be missed. A daily Anacron backup can run once later when invoked and permitted by its configuration. It does not guarantee immediate execution at boot.
+
+| Feature | Cron | Anacron |
+|---|---|---|
+| Schedule | Calendar times | Period in days or monthly macro |
+| Minimum typical interval | Minute | Day |
+| Missed job while computer off | Usually skipped | Due periodic work can run later |
+| Long-running daemon | crond | Normally invoked on demand |
+| Per-job date record | Not required in this form | Timestamp file |
+| Delays | Scheduled minute | Base delay and configured random delay |
+| Configuration | User/system crontabs | /etc/anacrontab |
+| Useful for | Precise calendar schedules, usually-on systems | Daily/weekly/monthly maintenance on intermittently available machines |
+
+### Timestamps are not process checkpoints
+
+Anacron normally stores per-job dates under `/var/spool/anacron/`. A lab system may have `cron.daily`, `cron.weekly` and `cron.monthly` files.
+
+```bash
+sudo ls -l /var/spool/anacron/
+sudo cat /var/spool/anacron/cron.daily
+```
+
+Example stored date: `20261226` (YYYYMMDD). Anacron checks whether a job is due by comparing date information against its configured interval. After a job finishes, Anacron records the date; this is not necessarily evidence that the command succeeded. An absent/overdue timestamp can make a job eligible. If power was off for five days, a daily job generally runs once, not five times.
+
+The timestamp is **not** a save of CPU registers, memory or execution progress. Anacron does not resume an interrupted backup from its previous instruction; it starts the defined command again, when due. Anacron is not a checkpoint/restart system. The job itself should handle incomplete work appropriately.
+
+### Configuration: /etc/anacrontab
+
+Inspect, rather than assume, your installed configuration:
+
+```bash
+cat /etc/anacrontab
+```
+
+A commonly shipped Cronie configuration (matching the Fedora laboratory example) is:
+
+```text
+SHELL=/bin/sh
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=root
+RANDOM_DELAY=45
+START_HOURS_RANGE=3-22
+
+1         5   cron.daily    nice run-parts /etc/cron.daily
+7        25   cron.weekly   nice run-parts /etc/cron.weekly
+@monthly 45   cron.monthly  nice run-parts /etc/cron.monthly
+```
+
+Source: [Cronie example anacrontab](https://github.com/cronie-crond/cronie/blob/master/contrib/anacrontab). Distribution packages can differ.
+
+| Variable | Purpose |
+|---|---|
+| SHELL | Shell used for job commands |
+| PATH | Command search path |
+| MAILTO | Recipient of job output if configured mail delivery is available |
+| RANDOM_DELAY | Maximum additional randomized delay, minutes |
+| START_HOURS_RANGE | Allowed hour range for job scheduling |
+
+Job format: `period-in-days delay-in-minutes job-identifier command`. For example, `1 5 mybackup /home/student/backup.sh` represents a daily eligible job with a five-minute base delay. A unique job identifier is used for logging and associated timestamp records. The macros @daily and @weekly correspond to one and seven days; @monthly follows the monthly rule rather than a constant 30 days.
+
+### Base delay, random delay and allowed hours
+
+A configured random delay of 45 minutes allows an added delay from zero to the configured maximum (subject to the implementation). The intended total is base + randomly selected addition.
+
+| Job | Base (min) | Max extra (min) | Illustrative total range |
+|---|---:|---:|---:|
+| cron.daily | 5 | 45 | 5–50 |
+| cron.weekly | 25 | 45 | 25–70 |
+| cron.monthly | 45 | 45 | 45–90 |
+
+Why randomize? Thousands of machines starting backups at the same time may overload a server; spreading start times reduces synchronized demand. Delay is not caused by the timestamp file. `START_HOURS_RANGE=3-22` permits starting jobs in the 03-through-22 hour window according to Cronie configuration; if the permitted window is missed, the job may be deferred to another day. It is not a promise that Anacron runs continuously during the interval.
+
+```{=html}
+<div class="pm-widget" data-pm="anacron">
+ <h3>Missed-job and delay simulator</h3>
+ <p>Choose the elapsed whole days since the last recorded finish, configured period, invocation time and a simulated random offset.</p>
+ <div class="pm-controls"><label>Days elapsed <input data-field="elapsed" type="number" min="0" max="365" value="5"></label><label>Period (days) <input data-field="period" type="number" min="1" max="365" value="1"></label><label>Base delay <select data-field="base"><option value="5">5 min (daily)</option><option value="25">25 min (weekly)</option><option value="45">45 min (monthly example)</option><option value="0">0 min</option></select></label><label>Invocation <input data-field="time" type="time" value="10:00"></label></div>
+ <label>Simulated random offset (0–45 min) <input data-field="random" type="range" min="0" max="45" value="20"></label>
+ <div class="pm-pair"><div><small>Base + random</small><strong data-value="delay"></strong></div><div><small>Illustrative planned start</small><strong data-value="start"></strong></div></div>
+ <output class="pm-result" aria-live="polite"></output>
+ <p class="pm-muted">Uses whole-day periods and a simplified 03:00–22:59 start window. Does not model @monthly calendar eligibility, invocation conditions, locking or serialization; these can defer execution further.</p>
+</div>
+```
+
+### run-parts and nice
+
+`run-parts /etc/cron.daily` runs eligible scripts in that directory according to its local implementation's rules (including filename and executability checks). `nice run-parts /etc/cron.daily` starts that command with a default +10 niceness adjustment, reducing its relative CPU scheduling weight. Descendants normally inherit the nice value. Scheduled jobs can therefore operate without unnecessarily competing with interactive tasks.
+
+### How Cron and Anacron are connected on the lab system
+
+Cronie provides a common integration pattern. In `/etc/cron.d/0hourly`, the system entry may be:
+
+```cron
+01 * * * * root run-parts /etc/cron.hourly
+```
+
+Source: [Cronie 0hourly example](https://github.com/cronie-crond/cronie/blob/master/contrib/0hourly). It runs eligible hourly scripts as root at minute 1. Among them is often `/etc/cron.hourly/0anacron`, which decides whether to invoke Anacron.
+
+```{=html}
+<div class="pm-diagram">
+ <div class="pm-band">systemd → crond (service)</div><div class="pm-down">↓ every hour, minute 1 ↓</div>
+ <div class="pm-band pm-light">/etc/cron.d/0hourly → run-parts /etc/cron.hourly</div><div class="pm-down">↓</div>
+ <div class="pm-band pm-light">0anacron → check conditions → invoke anacron</div><div class="pm-down">↓</div>
+ <div class="pm-band">/etc/anacrontab + /var/spool/anacron timestamps</div><div class="pm-down">↓ due jobs ↓</div>
+ <div class="pm-flow"><span>cron.daily</span><span>cron.weekly</span><span>cron.monthly</span></div>
+</div>
+```
+
+Cron calls Anacron in this arrangement, not the reverse. It gives Anacron regular opportunities to evaluate its day-based schedule, not minute-based scheduling semantics. Other distributions may use boot-time invocation or systemd timers.
+
+Inspect the wrapper:
+
+```bash
+cat /etc/cron.d/0hourly
+cat /etc/cron.hourly/0anacron
+```
+
+A simplified equivalent of the date-check portion is:
+
+```bash
+day=""
+if test -r /var/spool/anacron/cron.daily; then
+    day=$(cat /var/spool/anacron/cron.daily)
+fi
+if [ "$(date +%Y%m%d)" = "$day" ]; then
+    exit 0
+fi
+# Remaining invocation and power-policy checks depend on the installed script.
+```
+
+`test -r` checks readability. Command substitution stores the date; historical wrappers may use backticks instead of the clearer `$(...)` syntax. If the daily timestamp already matches today, the wrapper may exit successfully without invoking Anacron again. Some versions also check AC/battery power policy and skip invocation on battery. Look at the actual installed wrapper rather than treating its conditions as universal.
+
+### Run an isolated Anacron lab
+
+Check package availability: `rpm -q cronie-anacron`. If missing, on an authorized Fedora lab VM install it using `sudo dnf install cronie-anacron`.
+
+Instead of editing the system's real daily jobs for a first experiment, create a temporary configuration and separate timestamp spool. Use the local Anacron man page to confirm these options.
+
+```bash
+lab=$(mktemp -d)
+mkdir "$lab/spool"
+printf '1 0 labtest /usr/bin/date >> "%s/test.log"\n' "$lab" > "$lab/anacrontab"
+anacron -T -t "$lab/anacrontab"
+anacron -f -n -d -t "$lab/anacrontab" -S "$lab/spool" labtest
+cat "$lab/test.log"
+cat "$lab/spool/labtest"
+```
+
+| Option | Function |
+|---|---|
+| `-T` | Test Anacron configuration |
+| `-t FILE` | Use an alternate configuration file |
+| `-S DIR` | Use an alternate timestamp directory |
+| `-f` | Force selected jobs regardless of timestamps |
+| `-n` | Ignore configured delays; also implies serialized execution |
+| `-d` | Keep Anacron in foreground for inspection |
+| `-s` | Serialize jobs |
+| `-u` | Update timestamps without running commands (avoid unless intentional) |
+
+Try again without `-f`: today's timestamp normally makes the job not due. If your installation requires elevated privileges or a mail service, consult your instructor; package/permission behavior varies. The temporary configuration isolates the experiment from the real system jobs.
+
+For an authorized system-level demonstration, adding `1 0 labtest /usr/bin/date >> /var/tmp/anacron-test.log` to `/etc/anacrontab` with `sudo vi`, validating with `sudo anacron -T`, and executing `sudo anacron -f -n -d labtest` demonstrates the default timestamp path. Remove only the test line afterward. Do not force every system job or modify timestamps just to make production maintenance run.
+
+References: [anacron(8), Cronie](https://man7.org/linux/man-pages/man8/anacron.8%40%40cronie.html), [anacrontab(5), Cronie](https://man7.org/linux/man-pages/man5/anacrontab.5%40%40cronie.html), [Cronie upstream](https://github.com/cronie-crond/cronie).
+
+## Integrated laboratory exercises
+
+### Task 1 — Discover the process hierarchy
+
+Open two terminal tabs. In the first, display its PID and start a 300-second background job. Capture its PID. In the second, find Bash instances and identify the child and its parent using ps and pstree. Explain why multiple PIDs may match Bash.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+Terminal 1:
+
+```bash
+echo "$$"
+sleep 300 &
+child=$!
+echo "$child"
+jobs -l
+```
+
+Terminal 2:
+
+```bash
+pgrep -a -x bash
+ps -C bash -o pid,ppid,user,tty,cmd
+ps -C sleep -o pid,ppid,stat,etime,time,cmd
+pstree -p
+```
+
+Match the captured child PID and parent. In Terminal 1 clean up with `kill "$child"`. Distinct PID values show separate executing instances.
+:::
+
+### Task 2 — Observe states and signals
+
+Start sleep. Suspend it with Ctrl+Z, display the stopped job, continue it with bg, return it to the foreground, and interrupt it with Ctrl+C. Explain STAT and exit status.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+In the same interactive shell, enter `sleep 300`, press Ctrl+Z, then run:
+
+```bash
+jobs -l
+ps -C sleep -o pid,stat,comm
+bg %1  # use the actual job number
+jobs -l
+fg %1
+# Press Ctrl+C, then:
+echo $?
+```
+
+The stopped task is T. The resumed sleep typically becomes S. SIGINT ordinarily terminates it and Bash reports 130.
+:::
+
+### Task 3 — Change scheduling preference
+
+Start a process with nice +5, verify NI, set its NI to 15, and explain why returning to 0 can be denied.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+nice -n 5 sleep 300 &
+child=$!
+ps -p "$child" -o pid,ni,comm
+renice 15 -p "$child"
+ps -p "$child" -o pid,ni,comm
+kill "$child"
+```
+
+With parent NI 0, the first nice is 5. The change to 15 lowers preference. Decreasing nice again would increase scheduling preference, normally requiring suitable permission or resource limits.
+:::
+
+### Task 4 — System monitoring report
+
+Create a script that displays the date, effective username, shell PID and PPID, visible process count, top five processes by lifetime CPU percentage, and root filesystem usage. Run in foreground and background, test its status, then schedule it every five minutes with logging.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+Save as `system-report.sh`:
+
+```bash
+#!/bin/bash
+set -o pipefail
+printf '=== System report ===\n'
+date
+printf 'User: %s\nPID: %s\nPPID: %s\n' "$(whoami)" "$$" "$PPID"
+printf 'Process count: %s\n' "$(ps -e --no-headers | wc -l)"
+printf 'Top five processes by lifetime CPU percentage:\n'
+ps -eo pid,comm,%cpu --sort=-%cpu | sed -n '1,6p'
+printf 'Root filesystem:\n'
+df -h /
+```
+
+The header plus five process rows are shown; ps reports CPU percentages over lifetimes, not the same interval as top. The count is only for visible processes at the snapshot moment.
+
+```bash
+bash system-report.sh
+bash system-report.sh > report.log 2>&1 &
+child=$!
+wait "$child"
+echo $?
+```
+
+Use `crontab -e`, replacing the home path:
+
+```cron
+*/5 * * * * /bin/bash /home/student/system-report.sh >> /home/student/report.log 2>&1
+```
+
+Verify logs, then remove the test schedule.
+:::
+
+### Task 5 — Compare Cron and Anacron
+
+Schedule a backup at 09:00 each day in Cron. Express a daily periodic backup in Anacron with a 5-minute base delay. Explain a five-day shutdown, random delay and allowed windows.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+User crontab:
+
+```cron
+0 9 * * * /bin/bash /home/student/backup.sh
+```
+
+Anacrontab (typically system-level; only authorized paths):
+
+```text
+1 5 student-backup /bin/bash /home/student/backup.sh
+```
+
+Conventional Cron misses absent scheduled times. Anacron runs overdue work once when invoked and permitted; it does not recreate all five missed daily instances. With a 45-minute random limit, eligible execution may be delayed 5–50 minutes before other constraints. The Anacron command's execution identity depends on who invokes it.
+:::
+
+## Knowledge check
+
+```{=html}
+<div class="pm-widget" data-pm="quiz">
+ <h3>Check your understanding</h3>
+ <div class="pm-quiz-content"></div>
+ <div class="pm-controls"><button data-action="check">Check answer</button><button data-action="next">Next question</button><button data-action="reset">Restart</button></div>
+ <output class="pm-result" aria-live="polite"></output>
+</div>
+```
+
+## Quick reference and common misconceptions
+
+| Claim | Correct explanation |
+|---|---|
+| A PPID communicates with the kernel. | It is an identifier; processes request kernel services through system calls. |
+| A child cannot exceed the parent's memory size. | Each address space may grow independently within limits. |
+| Copy-on-write means every page is immediately copied. | Private pages can remain shared until a write requires a private copy. |
+| Scheduler manages every aspect of processes. | It primarily chooses runnable tasks for CPU time. |
+| PID 1 is the first process in Bash. | It is typically the initial user-space process of the system/namespace. |
+| ps lists only foreground processes. | Its selection depends on user, terminal and options, not foreground state alone. |
+| TIME is elapsed age. | TIME is CPU time; ETIME measures elapsed age. |
+| Low free RAM always means RAM is exhausted. | Linux caches files; examine available memory and actual pressure. |
+| A high nice number means high CPU priority. | The opposite generally holds for normal scheduling. |
+| Ctrl+Z kills a process. | It normally suspends the foreground group. |
+| kill always terminates. | It sends a specified signal. |
+| Every background process is a daemon. | Daemons provide services; background is a job-control relationship. |
+| enable is the same as start. | Boot dependency configuration differs from current runtime state. |
+| 127 means syntax error. | It normally means command not found. |
+| Cron combines both restricted day fields with AND. | Conventional Cronie uses OR for these fields. |
+| Anacron resumes process memory after shutdown. | It stores job dates and reruns eligible commands. |
+| Anacron launches Cron hourly. | In the demonstrated Cronie setup, Cron invokes Anacron through 0anacron. |
+
+### References and manual-page study
+
+As you experiment, consult `man ps`, `man top`, `man 7 signal`, `man nice`, `man renice`, `man systemctl`, `man 5 crontab`, `man anacron` and `man 5 anacrontab`. The official documentation linked throughout the chapter explains version-dependent options and limitations.
+
+```{=html}
+<script src="../assets/processes.js" defer></script>
+```

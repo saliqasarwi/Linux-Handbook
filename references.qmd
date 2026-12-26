@@ -1,0 +1,9 @@
+# References {.unnumbered}
+
+- [GNU Bash Reference Manual](https://www.gnu.org/software/bash/manual/)
+- [GNU AWK User's Guide](https://www.gnu.org/software/gawk/manual/)
+- [GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/)
+- [GNU Tar Manual](https://www.gnu.org/software/tar/manual/)
+- [Linux useradd manual](https://man7.org/linux/man-pages/man8/useradd.8.html)
+- [Linux getent manual](https://man7.org/linux/man-pages/man1/getent.1.html)
+- [Linux groupmems manual](https://man7.org/linux/man-pages/man8/groupmems.8.html)

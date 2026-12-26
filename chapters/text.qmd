@@ -1,0 +1,52 @@
+# Processing Text
+
+[UNDERSTAND · EXPLORE · THINK · PRACTICE]{.eyebrow}
+
+## Explore
+
+```bash
+mkdir -p ~/handbook-lab/text
+cd ~/handbook-lab/text
+printf 'INFO started\nERROR disk\nINFO ready\n\nERROR network\n' > events.log
+cat -n events.log
+head -n 2 events.log
+tail -n 2 events.log
+less events.log
+sort events.log
+wc -l events.log
+grep -n '^ERROR' events.log
+grep -v '^INFO' events.log
+grep -c '^ERROR' events.log
+grep -n '^$' events.log
+```
+
+`more` and `less` paginate output; `tail -f` follows appended data. `grep -i` ignores case, `-w` matches whole words, and `-n` includes line numbers. `^` and `$` anchor patterns. Quote patterns to avoid shell expansion. `wc -c` counts bytes, `wc -m` characters and `wc -w` words.
+
+## Find filesystem objects
+
+```bash
+find ~/handbook-lab -type f -name '*.log'
+find ~/handbook-lab -maxdepth 2 -type d
+find ~/handbook-lab -type f -size +1M
+find ~/handbook-lab -type f -perm 644
+```
+
+`find` walks the filesystem; `locate` searches an index that may be stale. `updatedb` refreshes the index when the relevant package is installed. `find -user` and `-group` filter ownership. Multiple adjacent tests are implicitly ANDed. Size tests round to the specified unit; use bytes for exact thresholds.
+
+## Practice
+
+Count error records, identify empty lines and locate all log files in the sandbox.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+grep -c '^ERROR' ~/handbook-lab/text/events.log
+grep -n '^$' ~/handbook-lab/text/events.log
+find ~/handbook-lab -type f -name '*.log'
+```
+:::
+
+## References
+
+[GNU grep](https://www.gnu.org/software/grep/manual/) · [GNU Findutils](https://www.gnu.org/software/findutils/manual/) · [GNU Coreutils](https://www.gnu.org/software/coreutils/manual/)

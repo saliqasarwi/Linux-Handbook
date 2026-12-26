@@ -1,0 +1,37 @@
+project:
+  type: book
+  output-dir: docs
+  resources:
+    - assets/processes.js
+book:
+  title: "The Linux Handbook"
+  subtitle: "A Practical Guide to Linux and System Administration"
+  author: "Sali Qasarwi"
+  search: true
+  sidebar:
+    style: docked
+  chapters:
+    - index.qmd
+    - chapters/understanding-linux.qmd
+    - chapters/terminal.qmd
+    - chapters/files.qmd
+    - chapters/text.qmd
+    - chapters/streams.qmd
+    - chapters/identities.qmd
+    - chapters/security.qmd
+    - chapters/storage.qmd
+    - chapters/backup.qmd
+    - chapters/processes.qmd
+    - chapters/editing.qmd
+    - chapters/bash-scripting.qmd
+    - chapters/revision.qmd
+    - references.qmd
+format:
+  html:
+    theme: [cosmo, autumn.scss]
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    css: styles.css
+execute:
+  enabled: false

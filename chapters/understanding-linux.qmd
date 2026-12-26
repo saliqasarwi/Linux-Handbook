@@ -1,0 +1,79 @@
+# Understanding Linux
+
+[UNDERSTAND · EXPLORE · THINK · PRACTICE]{.eyebrow}
+
+## Understand
+
+Linux is a kernel: it manages CPU scheduling, memory, devices and access to resources. A distribution such as Fedora combines the kernel with system utilities, libraries, package management and applications. Bash is a user-space command interpreter, not the kernel. A terminal emulator provides the interface through which you interact with a shell.
+
+```{mermaid}
+flowchart TD
+ A[User] --> B[Terminal emulator]
+ B --> C[Bash shell]
+ C --> D[Programs and libraries]
+ D --> E[Kernel]
+ E --> F[Hardware or virtual hardware]
+```
+
+## The laboratory environment
+
+Our exercises target Fedora in VirtualBox. The host operating system runs VirtualBox; the guest operating system runs inside a virtual machine. NAT usually provides outbound connectivity through the host, while bridged networking connects the guest to the physical network more directly. Actual connectivity depends on the network configuration. Take a snapshot before administrative experiments.
+
+## Explore: identify your system
+
+```bash
+uname -r
+cat /etc/os-release
+hostnamectl
+whoami
+id
+ tty
+```
+
+`uname -r` identifies the running kernel release; `/etc/os-release` describes the distribution. `id` reports identity and group membership. A graphical terminal typically uses a pseudo-terminal such as `/dev/pts/0`; a virtual console may use `/dev/tty3`. Exact console assignments vary.
+
+## The filesystem namespace
+
+| Path | Purpose |
+|---|---|
+| `/` | Root of the filesystem hierarchy |
+| `/home` | Typical regular-user home directories |
+| `/root` | Root account's home directory |
+| `/etc` | System configuration |
+| `/usr` | Installed programs, libraries and shared data |
+| `/var` | Variable data, including many logs |
+| `/dev` | Device nodes |
+| `/proc` | Virtual interface to kernel and process information |
+| `/boot` | Boot-related files |
+| `/tmp` | Temporary data |
+| `/mnt` | Temporary mount location |
+
+On modern Fedora, paths such as `/bin` may be symbolic links into `/usr`. Swap is a memory-management resource, not a required directory in this hierarchy.
+
+## Common mistakes
+
+- The root directory `/` and the root account's home `/root` are different.
+- Linux filenames can have extensions; extensions do not universally determine file type.
+- A prompt ending in `$` or `#` is a convention, not reliable proof of privileges. Check `id`.
+
+## Think
+
+Why can two Fedora installations have different kernel versions? What is the difference between a shell and a terminal?
+
+## Practice: system inventory
+
+Identify the distribution, kernel release, hostname, current account and terminal device. Save your findings in a short report.
+
+::: {.callout-tip collapse="true"}
+## Model solution
+
+```bash
+{ cat /etc/os-release; uname -r; hostname; id; tty; } > ~/system-inventory.txt
+```
+:::
+
+## References
+
+- [Fedora documentation](https://docs.fedoraproject.org/)
+- [Linux filesystem hierarchy](https://man7.org/linux/man-pages/man7/hier.7.html)
+- [VirtualBox documentation](https://www.virtualbox.org/manual/)
